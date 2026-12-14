@@ -40,7 +40,7 @@ correlation on 320 px-wide frames and scaled back to the source size.
 4. **On-screen statements collide with the charts.** In beats 2 and 6 the walnut text box covers the chart
    legend ("Forecast · 80% range"). Move the statement top-right for chart shots, or shift the card down by 80 px.
 5. **Too many screenshots in a row.** Seven of eight beats are UI stills. Real screen recordings with a cursor
-   (S08 GitHub Actions run, S11 Power BI) would add life; S11 couldn't be fetched this time.
+   (S08 GitHub Actions run, S11 Power BI) would add life. **v3:** S11 is now in beats 5, 6 and 7; S08 is still missing.
 6. **Talking-head setting.** The bare white wall is flat and was close to clipping. Sit at 45° to a window,
    with something behind you (shelf, plant, the laptop), framed slightly off-centre. Keep the maroon shirt:
    it matches the brand.

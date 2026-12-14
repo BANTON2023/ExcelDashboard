@@ -1,6 +1,6 @@
 ---
 title: "Video Style Guide: logistics data videos"
-subtitle: "The editing structure every video follows. Version 1.1, 14 Dec 2026"
+subtitle: "The editing structure every video follows. Version 1.2, 14 Dec 2026"
 ---
 
 # How to use this guide
@@ -92,6 +92,11 @@ Inter is free (SIL Open Font License, from Google Fonts). If CapCut does not lis
   slowly by 3.5 % for the rest of the shot. Nothing on screen is ever fully static.
 - **Emphasis zoom:** to show one number or range, zoom 2–2.2× toward it with ease-out over 80 % of the shot.
 - **Shot length:** 4–6 s in problem beats, 3–5 s in solution beats (energy rises).
+- **Screen recordings (OBS, Power BI, GitHub):** before cutting, scan the whole recording for anything private:
+  database hosts or connection strings, other windows flashing past, notifications, phone numbers and emails,
+  the taskbar. Log the unsafe time ranges in `build.py`, use only the clean ranges, and crop to the app's canvas
+  (no title bar or taskbar). Trim on the **input** (`-ss` and `-t` before `-i`): a trim on the output let 0.5 s of
+  an unrelated window into Video 1B v3 before it was caught.
 - **Data honesty:** show numbers, don't read them aloud. Re-render the dashboard if it refreshes before
   publishing, so the video matches the live page.
 
@@ -170,6 +175,9 @@ Cream on Espresso box) and the statement style, save the Brown palette as custom
 rendered clips and the PNG graphics as media.
 
 # Changelog
+
+- **1.2, 14 Dec 2026:** screen-recording privacy scan and input-trim rule added; Power BI recording (S11)
+  used in beats 5–7 of Video 1B v3.
 
 - **1.1, 14 Dec 2026:** VO sped up 1.08× (Video 1B: 99 s → 88.6 s); talking-head stabilisation and
   exposure rules added; claim check reduced to the owner's statement; licensed-music sourcing and the

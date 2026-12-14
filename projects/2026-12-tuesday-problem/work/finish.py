@@ -136,9 +136,9 @@ subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"{SEG}/picture.mp4", "-loo
                 f"[1]format=rgba,fade=in:st={B4 + .4}:d=0.3:alpha=1,fade=out:st={B4 + 5.6}:d=0.3:alpha=1[lt];"
                 f"[0][lt]overlay=0:0:enable='between(t,{B4 + .4},{B4 + 6})':shortest=1,ass={HERE}/captions.ass[v]",
                 "-map", "[v]", "-map", "2:a", "-t", str(TOTAL), "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p",
-                "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", f"{OUT}/tuesday-problem_roughcut_v2_16x9.mp4"], check=True)
+                "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", f"{OUT}/tuesday-problem_roughcut_v3_16x9.mp4"], check=True)
 # small preview for Drive / phone review (< 7 MB)
-MASTER = f"{OUT}/tuesday-problem_roughcut_v2_16x9.mp4"; PREV = f"{OUT}/tuesday-problem_roughcut_v2_preview_720p.mp4"
+MASTER = f"{OUT}/tuesday-problem_roughcut_v3_16x9.mp4"; PREV = f"{OUT}/tuesday-problem_roughcut_v3_preview_720p.mp4"
 for ps in (1, 2):
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", MASTER, "-vf", "scale=1280:720", "-c:v", "libx264", "-b:v", "430k",
                     "-preset", "slow", "-pass", str(ps), "-passlogfile", f"{AUD}/x264", *(["-an", "-f", "null", "/dev/null"] if ps == 1 else

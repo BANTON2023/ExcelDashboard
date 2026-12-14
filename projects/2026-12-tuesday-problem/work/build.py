@@ -13,6 +13,9 @@ os.makedirs(O, exist_ok=True)
 A_RAW = glob.glob(f"{UP}/b42af768-*.mov")[0]           # talking head, 9:16, handheld
 A_CLIP = f"{O}/A_stab.mp4"                               # stabilised + exposure-corrected copy (v2)
 B_CLIP = f"{UP}/1d59fa2c-IMG_7965.mp4"                   # desk + laptop, 16:9
+S11 = glob.glob(f"{UP}/*obs_s11_no_claude_screen.mp4")[0]   # Power BI screen recording, 1280x720
+# S11 privacy: 0-3.93 s OBS + taskbar; 51-58.2 s database host in the Refresh dialog; 60.1-60.6 s an unrelated
+# window. Only the clean ranges below are used, cropped to the report canvas (no title bar or taskbar).
 CREAM = "0xF4ECE1"; ESP = "0x2B1D14"; WAL = "0x5A3A26"
 COOL = "eq=saturation=0.72:contrast=1.03,colorbalance=bs=0.06:bm=0.04:rs=-0.04"   # beats 1-3
 WARM = "eq=saturation=1.05,colorbalance=rs=0.03:rm=0.02:bs=-0.03"                 # beats 4-8
@@ -60,6 +63,15 @@ def endcard(dur, face_from, face_ss, out):
          f"[0][ff]overlay=x=1240:y=160:enable='gte(t,{face_from})':eof_action=pass,{WARM}",
          "-t", str(dur), *ENC, out])
 
+def s11(ss, dur, out, fx=0.5, fy=0.5, push=0.06, hold=0.0):
+    """Power BI recording: crop to the report canvas, upscale, slow push toward (fx, fy)."""
+    clip = dur - hold
+    z = f"(1+{push}*t/{dur})"
+    run(["-ss", str(ss), "-t", str(clip), "-i", S11, "-vf",   # -t before -i: trims the INPUT
+         f"fps=30,crop=980:552:120:112,tpad=stop_mode=clone:stop_duration={hold},"
+         f"scale=w='trunc(1920*{z}/2)*2':h=-2:eval=frame:flags=lanczos,crop=1920:1080:x='(iw-ow)*{fx}':y='(ih-oh)*{fy}',"
+         f"unsharp=5:5:0.5,{WARM}", "-t", str(dur), *ENC, out])
+
 def cat(parts, out, fade_in=0.0, fade_out=0.0, dur=None):
     lst = f"{O}/list.txt"
     with open(lst, "w") as f:
@@ -97,17 +109,18 @@ head(0.0, 2.6, f"{T}/4a.mp4")
 pop(f"{G}/f_refresh.png", 7.8, f"{T}/4b.mp4")
 cat([f"{T}/4a.mp4", f"{T}/4b.mp4"], f"{O}/b4.mp4", fade_in=0.35)
 # Beat 5 (10.0 s): how it works, then refresh history.
-pop(f"{G}/f_diagram.png", 5.0, f"{T}/5a.mp4")
-pop(f"{G}/f_history.png", 5.0, f"{T}/5b.mp4")
-cat([f"{T}/5a.mp4", f"{T}/5b.mp4"], f"{O}/b5.mp4")
+pop(f"{G}/f_diagram.png", 4.2, f"{T}/5a.mp4")
+s11(58.25, 2.6, f"{T}/5b.mp4", fx=0.55, fy=0.6, push=0.05, hold=1.15)      # Power BI refresh: all tables loaded
+pop(f"{G}/f_history.png", 3.2, f"{T}/5c.mp4")
+cat([f"{T}/5a.mp4", f"{T}/5b.mp4", f"{T}/5c.mp4"], f"{O}/b5.mp4")
 # Beat 6 (12.8 s): tiles, forecast range zoom, model scores.
 pop(f"{G}/f_tiles.png", 4.0, f"{T}/6a.mp4")
 zoom_to(f"{G}/f_diesel.png", 4.6, f"{T}/6b.mp4", 0.86, 0.48, 2.2)
-pop(f"{G}/f_scores.png", 4.2, f"{T}/6c.mp4")
+s11(95.0, 4.2, f"{T}/6c.mp4", fx=0.15, fy=0.2, push=0.12)                # Power BI: model accuracy table
 cat([f"{T}/6a.mp4", f"{T}/6b.mp4", f"{T}/6c.mp4"], f"{O}/b6.mp4")
 # Beat 7 (11.3 s): freight + tonnage charts, then the laptop at rest.
 pop(f"{G}/f_freight.png", 3.4, f"{T}/7a.mp4")
-pop(f"{G}/f_tonnage.png", 3.3, f"{T}/7b.mp4")
+s11(6.0, 3.3, f"{T}/7b.mp4", fx=0.5, fy=0.4, push=0.06)                  # Power BI: the same view (S11)
 phone16(B_CLIP, 57.5, 4.6, f"{T}/7c.mp4", WARM)
 cat([f"{T}/7a.mp4", f"{T}/7b.mp4", f"{T}/7c.mp4"], f"{O}/b7.mp4")
 # Beat 8 (12.8 s): dashboard top, then end card with the face.
