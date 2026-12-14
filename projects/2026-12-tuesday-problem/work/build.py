@@ -67,9 +67,20 @@ def head(ss, dur, out, grade=WARM):
          "[0]fps=30,split[a][b];[a]scale=1920:-2,crop=1920:1080,boxblur=30:3,colorbalance=rs=0.08:bs=-0.08,eq=brightness=-0.12[bg];"
          f"[b]scale=-2:1080[fg];[bg][fg]overlay=(W-w)/2:0,{grade}", *ENC, out])
 
-def endcard(dur, face_from, face_ss, out):
+def face_cut(ranges, out):
+    """Join frontal-only stretches of the talking head (hard cuts). v8: no frame where the face is turned away."""
+    parts = []
+    for k, (a, b) in enumerate(ranges):
+        p = f"{O}/face_{k}.mp4"; parts.append(p)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(a), "-t", str(b - a), "-i", A_CLIP, "-vf", "fps=30", *ENC, p], check=True)
+    XF = 0.15                                                   # short crossfade: the cut shows, but softly
+    off = ranges[0][1] - ranges[0][0] - XF
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", parts[0], "-i", parts[1], "-filter_complex",
+                    f"[0][1]xfade=transition=fade:duration={XF}:offset={off}", *ENC, out], check=True)
+
+def endcard(dur, face_from, face_ss, out, face_src=None):
     """End card; the talking head appears in a rounded frame on the right."""
-    run(["-loop", "1", "-framerate", "30", "-i", f"{G}/endcard.png", "-ss", str(face_ss), "-i", A_CLIP, "-filter_complex",
+    run(["-loop", "1", "-framerate", "30", "-i", f"{G}/endcard.png", "-ss", str(face_ss), "-i", face_src or A_CLIP, "-filter_complex",
          f"[1]fps=30,scale=520:-2,crop=520:760:0:60,format=rgba,geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':"
          "a='if(gt(hypot(max(0,abs(X-260)-232),max(0,abs(Y-380)-352)),28),0,255)'[f];"
          f"[f]fade=in:st=0:d=0.4:alpha=1,setpts=PTS-STARTPTS+{face_from}/TB[ff];"
@@ -106,17 +117,16 @@ if not os.path.exists(A_CLIP):
 
 # ---------- picture, beat by beat (v2 timings: VO at 1.08x, see finish.py BEAT_DUR) ----------
 T = f"{O}/tmp"; os.makedirs(T, exist_ok=True)
-# Beat 1 (10.5 s): desk, then dashboard scroll. Cool grade.
+# Beat 1 (10.5 s): the narrator, the road, then the dashboard scroll.
 ROAD = (glob.glob(f"{UP}/*Motorway_A40*.webm") or [f"{HERE}/stockvid/a40.webm"])[0]   # "Motorway A40: on bridge above the traffic", Sounds of Changes, CC BY 3.0 (credit: ../README.md)
 ROAD_SS = (10.6, 2.5)   # 10.6-13.0 s and 2.5-7.1 s only: trucks at mid distance. Never 14.5 s on (trucks pass close,
                         # company names on trailers readable). Plates are unreadable at the clip's 720p; do not sharpen.
-if os.path.exists(ROAD):
-    stock(ROAD, ROAD_SS[0], 2.4, f"{T}/1s.mp4", COOL, keep=0.92)                # "If you run trucks..."
-    desk(0.3, 2.1, f"{T}/1a.mp4", COOL)
-else:
-    desk(0.3, 4.5, f"{T}/1a.mp4", COOL)
-scroll(f"{S}/dash-fullpage.png", 6.0, f"{T}/1b.mp4", COOL, px=6)
-cat(([f"{T}/1s.mp4"] if os.path.exists(ROAD) else []) + [f"{T}/1a.mp4", f"{T}/1b.mp4"], f"{O}/b1.mp4")
+# v8 (owner): open on the narrator, no desk/laptop shot anywhere. Face 11.6-14.2 s of the talking-head clip: calmest
+# mouth stretch (measured), so the VO reads as his thoughts rather than out-of-sync speech.
+head(11.6, 2.6, f"{T}/1h.mp4")
+stock(ROAD, ROAD_SS[0], 2.4, f"{T}/1s.mp4", COOL, keep=0.92)                    # "...you know the feeling"
+scroll(f"{S}/dash-fullpage.png", 5.5, f"{T}/1b.mp4", COOL, px=6)
+cat([f"{T}/1h.mp4", f"{T}/1s.mp4", f"{T}/1b.mp4"], f"{O}/b1.mp4", fade_in=0.3, dur=10.5)
 # Beat 2 (8.0 s): diesel chart pops, then zooms to where the guess lives.
 pop(f"{G}/f_diesel.png", 3.5, f"{T}/2a.mp4", COOL)
 zoom_to(f"{G}/f_diesel.png", 4.5, f"{T}/2b.mp4", 0.80, 0.50, 2.0, COOL)
@@ -125,8 +135,8 @@ cat([f"{T}/2a.mp4", f"{T}/2b.mp4"], f"{O}/b2.mp4")
 scroll(f"{G}/sheet.png", 12.8, f"{T}/3a.mp4", COOL + ",vignette=PI/4", px=4)
 cat([f"{T}/3a.mp4"], f"{O}/b3.mp4", fade_out=0.35, dur=12.8)
 # Beat 4 (10.4 s): talking head hold (2.6 s), then the refresh card. Warm from here on.
-head(0.0, 2.6, f"{T}/4a.mp4")
-pop(f"{G}/f_refresh.png", 7.8, f"{T}/4b.mp4")
+head(0.0, 2.2, f"{T}/4a.mp4")                     # v8: 0-2.2 s only; he drifts off-centre from 2.4 s
+pop(f"{G}/f_refresh.png", 8.2, f"{T}/4b.mp4")
 cat([f"{T}/4a.mp4", f"{T}/4b.mp4"], f"{O}/b4.mp4", fade_in=0.35)
 # Beat 5 (10.0 s): how it works, then refresh history.
 pop(f"{G}/f_diagram.png", 4.2, f"{T}/5a.mp4")
@@ -148,7 +158,9 @@ else:
 cat([f"{T}/7a.mp4", f"{T}/7b.mp4", f"{T}/7c.mp4"], f"{O}/b7.mp4")
 # Beat 8 (12.8 s): dashboard top, then end card with the face.
 pop(f"{S}/dash-top.png", 5.3, f"{T}/8a.mp4", push=0.02)
-endcard(7.5, 1.0, 14.7, f"{T}/8b.mp4")
+# Face turns away at 17.6-18.4 s of the clip (checked every 0.25 s): cut around it.
+face_cut([(14.25, 17.6), (18.4, 21.7)], f"{O}/face_end.mp4")
+endcard(7.5, 1.0, 0.0, f"{T}/8b.mp4", face_src=f"{O}/face_end.mp4")
 cat([f"{T}/8a.mp4", f"{T}/8b.mp4"], f"{O}/b8.mp4")
 cat([f"{O}/b{i}.mp4" for i in range(1, 9)], f"{O}/picture.mp4")
 print("picture done")

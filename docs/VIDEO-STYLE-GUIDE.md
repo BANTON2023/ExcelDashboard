@@ -1,6 +1,6 @@
 ---
 title: "Video Style Guide: logistics data videos"
-subtitle: "The editing structure every video follows. Version 1.5, 14 Dec 2026"
+subtitle: "The editing structure every video follows. Version 1.6, 14 Dec 2026"
 ---
 
 # How to use this guide
@@ -79,6 +79,9 @@ Inter is free (SIL Open Font License, from Google Fonts). If CapCut does not lis
 | Exposure | Expose for the face, not the wall. If the background is near clipping, pull highlights (curve 1.0 → 0.93) and lift shadows (0.25 → 0.30). |
 | Lip sync | Never lay VO over a face that is talking. Use silent "look to camera" holds (2–3 s) before the VO starts, or put the face in a frame on the end card. |
 | Personal footage | Max about 10 s per source clip per video (agreed in Video 1B). |
+| Face direction | Use only frames where the narrator faces the camera. Check the talking-head clip every 0.25 s; cut out any stretch where the head turns left or right or drifts off-centre. A visible cut is fine; soften it with a 0.15 s crossfade. |
+| Opening | Open on the narrator's face (owner's choice), not on an empty desk or laptop. |
+| Identity | Name tag reads only "Austin · Data analyst". No GitHub link, repository name, GitHub badge or "Code: GitHub" text anywhere in the video: mask it in dashboard screenshots. |
 | Static shots | Crop in to about 88 % of the frame (rescaled to 1080p): it hides edge clutter and reads calmer than the full frame. No shot of an empty desk or laptop on its own as an ending: it reads as dead air. |
 | Colour grade | Problem beats (before the guide appears): cooler, saturation 0.72. Solution beats: warm, saturation 1.05. The shift sells the change without words. |
 
@@ -188,6 +191,8 @@ Cream on Espresso box) and the statement style, save the Brown palette as custom
 rendered clips and the PNG graphics as media.
 
 # Changelog
+
+- **1.6, 14 Dec 2026:** open on the narrator; no desk/laptop shots; face-direction check; name tag "Austin · Data analyst"; no GitHub anywhere on screen.
 
 - **1.5, 14 Dec 2026:** careful-use rules for stock video; Video 1B v7 adds a CC BY motorway clip (beats 1 and 7).
 
