@@ -13,3 +13,4 @@ projects/*/work/audio/
 projects/*/work/seg/
 projects/*/export/
 projects/*/work/music/
+__pycache__/
