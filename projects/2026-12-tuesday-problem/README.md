@@ -42,3 +42,11 @@ Edited: excerpted (0:00–0:33 and 2:00–2:59), crossfaded and level-adjusted.
 Put this line in every post that uses the video:
 
 > Music: "Dieu N'est Pas Numérique (Violin Ambient Duet Mix)" by Adele Vivari (CC BY 3.0), jamendo.com/track/2323647, edited.
+
+## Stock footage credit (v7)
+
+Motorway shots in beats 1 and 7: "Motorway A40: on bridge above the traffic" by Sounds of Changes (Kathinka Engels),
+CC BY 3.0, https://commons.wikimedia.org/wiki/File:Motorway_A40_-_on_bridge_above_the_traffic.webm. Changes: trimmed,
+cropped, colour graded. The clip is not stored in this repository.
+
+Post credit line: *Motorway footage: Sounds of Changes / Kathinka Engels, CC BY 3.0 (creativecommons.org/licenses/by/3.0), via Wikimedia Commons; trimmed and graded.*

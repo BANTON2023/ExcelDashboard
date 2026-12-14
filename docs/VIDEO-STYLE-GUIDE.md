@@ -1,6 +1,6 @@
 ---
 title: "Video Style Guide: logistics data videos"
-subtitle: "The editing structure every video follows. Version 1.4, 14 Dec 2026"
+subtitle: "The editing structure every video follows. Version 1.5, 14 Dec 2026"
 ---
 
 # How to use this guide
@@ -86,7 +86,10 @@ Inter is free (SIL Open Font License, from Google Fonts). If CapCut does not lis
 
 - **Source:** your own work only: dashboards, charts, pipelines, GitHub Actions, Power BI. Rendered from the
   repositories at 1920×1080 (`stock/`, `clips/`). Openly licensed stock video (CC0, public domain, CC BY) may be added for
-  energy, with the credit in the project README; no stock photos.
+  energy, with the credit in the project README; no stock photos. **Use stock carefully:** short shots (2–5 s),
+  only stretches where no number plate, face or company name is readable (log the safe in/out points in `build.py`);
+  never sharpen or upscale-enhance it; never let it suggest it shows your own business, customers or country;
+  credit it in the post with "changes made".
 - **Art style:** flat, clean product UI on a **Cream background** with a soft Espresso drop shadow
   (blur 22, offset 16 px down, 20 % opacity). Card top borders in Walnut; the "result" card in Caramel.
 - **Pop-in:** every card scales 88 % → 100 % in 0.35 s with a 2.5 % overshoot (ease-out cubic), then pushes in
@@ -185,6 +188,8 @@ Cream on Espresso box) and the statement style, save the Brown palette as custom
 rendered clips and the PNG graphics as media.
 
 # Changelog
+
+- **1.5, 14 Dec 2026:** careful-use rules for stock video; Video 1B v7 adds a CC BY motorway clip (beats 1 and 7).
 
 - **1.4, 14 Dec 2026:** deep ambient synthesised bed replaces the violin track; playful cartoon sound effects and
   voice moments added; bed and room tone raised about 4 dB; static shots cropped in; whole-pixel scrolls (fixes the

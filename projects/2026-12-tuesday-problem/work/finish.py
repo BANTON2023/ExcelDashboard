@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Captions, on-screen text, lower third, sound design and final mix for Video 1B.
 Run after build.py. Style values come from docs/VIDEO-STYLE-GUIDE.md."""
-import os, subprocess, wave
+import os, subprocess, wave, glob
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -144,7 +144,7 @@ for b in range(1, 9):
     write_wav(f"{AUD}/vo{b}.wav", y)
 
 # ---------- v5: traffic sound under the motorway shots (stock clip, CC BY 3.0) ----------
-ROAD = f"{HERE}/stockvid/a40.webm"; ROAD_SS = (4.0, 30.0)     # keep in step with build.py
+ROAD = (glob.glob(f"{UP}/*Motorway_A40*.webm") or [f"{HERE}/stockvid/a40.webm"])[0]; ROAD_SS = (10.6, 2.5)     # keep in step with build.py
 road = np.zeros((int(TOTAL * SR), 2))
 if os.path.exists(ROAD):
     for ss, at, d in ((ROAD_SS[0], 0.0, 2.4), (ROAD_SS[1], BEAT_START[6] + 6.7, 4.6)):
@@ -178,9 +178,9 @@ subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"{SEG}/picture.mp4", "-loo
                 f"[1]format=rgba,fade=in:st={B4 + .4}:d=0.3:alpha=1,fade=out:st={B4 + 5.6}:d=0.3:alpha=1[lt];"
                 f"[0][lt]overlay=0:0:enable='between(t,{B4 + .4},{B4 + 6})':shortest=1,ass={HERE}/captions.ass[v]",
                 "-map", "[v]", "-map", "2:a", "-t", str(TOTAL), "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p",
-                "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", f"{OUT}/tuesday-problem_roughcut_v6_16x9.mp4"], check=True)
+                "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", f"{OUT}/tuesday-problem_roughcut_v7_16x9.mp4"], check=True)
 # small preview for Drive / phone review (< 7 MB)
-MASTER = f"{OUT}/tuesday-problem_roughcut_v6_16x9.mp4"; PREV = f"{OUT}/tuesday-problem_roughcut_v6_preview_720p.mp4"
+MASTER = f"{OUT}/tuesday-problem_roughcut_v7_16x9.mp4"; PREV = f"{OUT}/tuesday-problem_roughcut_v7_preview_720p.mp4"
 for ps in (1, 2):
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", MASTER, "-vf", "scale=1280:720", "-c:v", "libx264", "-b:v", "430k",
                     "-preset", "slow", "-pass", str(ps), "-passlogfile", f"{AUD}/x264", *(["-an", "-f", "null", "/dev/null"] if ps == 1 else

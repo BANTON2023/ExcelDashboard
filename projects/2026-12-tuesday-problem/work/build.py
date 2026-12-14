@@ -107,8 +107,9 @@ if not os.path.exists(A_CLIP):
 # ---------- picture, beat by beat (v2 timings: VO at 1.08x, see finish.py BEAT_DUR) ----------
 T = f"{O}/tmp"; os.makedirs(T, exist_ok=True)
 # Beat 1 (10.5 s): desk, then dashboard scroll. Cool grade.
-ROAD = f"{HERE}/stockvid/a40.webm"   # "Motorway A40: on bridge above the traffic", Sounds of Changes, CC BY 3.0 (credit: ../README.md)
-ROAD_SS = (4.0, 30.0)                 # beat 1 and beat 7 in-points (set after viewing the clip)
+ROAD = (glob.glob(f"{UP}/*Motorway_A40*.webm") or [f"{HERE}/stockvid/a40.webm"])[0]   # "Motorway A40: on bridge above the traffic", Sounds of Changes, CC BY 3.0 (credit: ../README.md)
+ROAD_SS = (10.6, 2.5)   # 10.6-13.0 s and 2.5-7.1 s only: trucks at mid distance. Never 14.5 s on (trucks pass close,
+                        # company names on trailers readable). Plates are unreadable at the clip's 720p; do not sharpen.
 if os.path.exists(ROAD):
     stock(ROAD, ROAD_SS[0], 2.4, f"{T}/1s.mp4", COOL, keep=0.92)                # "If you run trucks..."
     desk(0.3, 2.1, f"{T}/1a.mp4", COOL)
