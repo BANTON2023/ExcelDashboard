@@ -1,6 +1,6 @@
 ---
 title: "Video Style Guide: logistics data videos"
-subtitle: "The editing structure every video follows. Version 1.6, 14 Dec 2026"
+subtitle: "The editing structure every video follows. Version 1.7, 14 Dec 2026"
 ---
 
 # How to use this guide
@@ -73,6 +73,7 @@ Inter is free (SIL Open Font License, from Google Fonts). If CapCut does not lis
 | Part | Rule |
 | --- | --- |
 | Format | Master in 16:9, 1920×1080, 30 fps. Cut 9:16 (1080×1920) from the same timeline. |
+| 9:16 Reels cut | `work/vertical.py`, same timeline and mix. Per shot: face and road = centre 9:16 crop (the face clip is native 9:16); chart zooms = centre crop (the zoom target is centred); cards = fitted on plain Cream; screen recordings = fitted over a blurred copy; page scrolls rebuilt as vertical scrolls; vertical end card (`gfx/endcard_v.html`). Captions MarginV 520, statements at y 330, name tag top-left at y 200, all clear of the Reels buttons. |
 | Length | 90–100 s for story ads; 30–45 s for cut-downs. |
 | A-roll (narrator) | Phone, eye level, window light on the face. 9:16 footage sits centred in 16:9 on a blurred, walnut-tinted copy of itself. |
 | Camera movement | Tripod or a propped phone for every shot. Handheld talking heads get stabilised (two-pass vidstab, smoothing 30, zoom 4 %). Target: jitter under 2 px a frame at 720p. |
@@ -191,6 +192,8 @@ Cream on Espresso box) and the statement style, save the Brown palette as custom
 rendered clips and the PNG graphics as media.
 
 # Changelog
+
+- **1.7, 14 Dec 2026:** 9:16 Reels cut layout rules and `vertical.py`.
 
 - **1.6, 14 Dec 2026:** open on the narrator; no desk/laptop shots; face-direction check; name tag "Austin · Data analyst"; no GitHub anywhere on screen.
 
