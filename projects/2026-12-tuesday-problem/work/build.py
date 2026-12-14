@@ -41,9 +41,22 @@ def zoom_to(img, dur, out, fx, fy, zmax, grade=WARM):
          "-filter_complex", f"[1]scale=w='trunc(1920*{z}/2)*2':h=-2:eval=frame[s];[0][s]overlay=x='960-{fx}*w':y='540-{fy}*h':eval=frame:shortest=1,{grade}",
          "-t", str(dur), *ENC, out])
 
-def scroll(img, dur, out, grade, frac=1.0):
+def scroll(img, dur, out, grade, px):
+    """v5: whole pixels per frame (n*px), so the scroll glides; v4's (ih-1080)*frac*t/dur gave uneven 6/7 px
+    steps that read as shake."""
     run(["-loop", "1", "-framerate", "30", "-i", img, "-vf",
-         f"crop=1920:1080:0:'(ih-1080)*{frac}*(t/{dur})',{grade}", "-t", str(dur), *ENC, out])
+         f"crop=1920:1080:0:'{px}*n',{grade}", "-t", str(dur), *ENC, out])
+
+def desk(ss, dur, out, grade, keep=0.88, cx=0.55, cy=0.5):
+    """v5: the desk shot cropped in (keeps 88 % of the frame), static: calmer than the full-width v4 frame."""
+    run(["-ss", str(ss), "-i", B_CLIP, "-t", str(dur), "-vf",
+         f"fps=30,crop=trunc(iw*{keep}/2)*2:trunc(ih*{keep}/2)*2:(iw-ow)*{cx}:(ih-oh)*{cy},scale=1920:1080:flags=lanczos,{grade}", *ENC, out])
+
+def stock(path, ss, dur, out, grade, keep=1.0):
+    """Openly licensed stock clip (credits in ../README.md): fill 16:9, optional crop-in."""
+    run(["-ss", str(ss), "-t", str(dur), "-i", path, "-vf",
+         f"fps=30,scale=1920:1080:force_original_aspect_ratio=increase:flags=lanczos,crop=1920:1080,"
+         f"crop=trunc(iw*{keep}/2)*2:trunc(ih*{keep}/2)*2,scale=1920:1080:flags=lanczos,{grade}", *ENC, out])
 
 def phone16(src, ss, dur, out, grade):
     run(["-ss", str(ss), "-i", src, "-t", str(dur), "-vf", f"scale=1920:1080,fps=30,{grade}", *ENC, out])
@@ -94,15 +107,15 @@ if not os.path.exists(A_CLIP):
 # ---------- picture, beat by beat (v2 timings: VO at 1.08x, see finish.py BEAT_DUR) ----------
 T = f"{O}/tmp"; os.makedirs(T, exist_ok=True)
 # Beat 1 (10.5 s): desk, then dashboard scroll. Cool grade.
-phone16(B_CLIP, 0.3, 4.5, f"{T}/1a.mp4", COOL)
-scroll(f"{S}/dash-fullpage.png", 6.0, f"{T}/1b.mp4", COOL, frac=0.5)
+desk(0.3, 4.5, f"{T}/1a.mp4", COOL)
+scroll(f"{S}/dash-fullpage.png", 6.0, f"{T}/1b.mp4", COOL, px=6)
 cat([f"{T}/1a.mp4", f"{T}/1b.mp4"], f"{O}/b1.mp4")
 # Beat 2 (8.0 s): diesel chart pops, then zooms to where the guess lives.
 pop(f"{G}/f_diesel.png", 3.5, f"{T}/2a.mp4", COOL)
 zoom_to(f"{G}/f_diesel.png", 4.5, f"{T}/2b.mp4", 0.80, 0.50, 2.0, COOL)
 cat([f"{T}/2a.mp4", f"{T}/2b.mp4"], f"{O}/b2.mp4")
 # Beat 3 (12.8 s): the messy spreadsheet, scrolling. Dip to walnut at the end.
-scroll(f"{G}/sheet.png", 12.8, f"{T}/3a.mp4", COOL + ",vignette=PI/4", frac=0.5)
+scroll(f"{G}/sheet.png", 12.8, f"{T}/3a.mp4", COOL + ",vignette=PI/4", px=4)
 cat([f"{T}/3a.mp4"], f"{O}/b3.mp4", fade_out=0.35, dur=12.8)
 # Beat 4 (10.4 s): talking head hold (2.6 s), then the refresh card. Warm from here on.
 head(0.0, 2.6, f"{T}/4a.mp4")
@@ -118,10 +131,10 @@ pop(f"{G}/f_tiles.png", 4.0, f"{T}/6a.mp4")
 zoom_to(f"{G}/f_diesel.png", 4.6, f"{T}/6b.mp4", 0.86, 0.48, 2.2)
 s11(95.0, 4.2, f"{T}/6c.mp4", fx=0.15, fy=0.2, push=0.12)                # Power BI: model accuracy table
 cat([f"{T}/6a.mp4", f"{T}/6b.mp4", f"{T}/6c.mp4"], f"{O}/b6.mp4")
-# Beat 7 (11.3 s): freight + tonnage charts, then the laptop at rest.
+# Beat 7 (11.3 s): freight chart, the Power BI view, then tonnage. v5: the laptop-alone end shot is gone.
 pop(f"{G}/f_freight.png", 3.4, f"{T}/7a.mp4")
 s11(6.0, 3.3, f"{T}/7b.mp4", fx=0.5, fy=0.4, push=0.06)                  # Power BI: the same view (S11)
-phone16(B_CLIP, 57.5, 4.6, f"{T}/7c.mp4", WARM)
+pop(f"{G}/f_tonnage.png", 4.6, f"{T}/7c.mp4", push=0.05)
 cat([f"{T}/7a.mp4", f"{T}/7b.mp4", f"{T}/7c.mp4"], f"{O}/b7.mp4")
 # Beat 8 (12.8 s): dashboard top, then end card with the face.
 pop(f"{S}/dash-top.png", 5.3, f"{T}/8a.mp4", push=0.02)

@@ -55,3 +55,18 @@ correlation on 320 px-wide frames and scaled back to the source size.
   Mike", "#REF!") added to look messy. That's normal for illustration, but don't present it as a real
   client's file.
 - The numbers on screen are frozen at the 7 Dec 2026 data.
+
+## v5 changes (owner's notes on v4)
+
+- **Sound:** the violin track is gone. A deep ambient bed (sub drone, dark chord, breathing air; minor → major at the
+  guide's entrance) plus soft kalimba plucks, all synthesised in `work/sound.py`, so there is no licence to clear.
+  The bed sits about 4 dB louder than v4 and is still ducked under the voice.
+- **Playful layer:** 22 cartoon sound cues timed to the words (cue sheet in `finish.py`), plus five treated voice
+  phrases (guess low/high pitch, radio "news", deflating "until it doesn't", echoed "while you sleep"). The treated
+  phrases are level-matched to the dry voice within 0.5 dB, and the captions are unchanged.
+- **Picture:** the opening desk shot is cropped in to 88 %. Scrolls now move whole pixels per frame: v4's uneven
+  6/7 px steps were the "shake", since the camera itself measured 0 px of movement. The empty-laptop end shot in
+  beat 7 is replaced by the tonnage card.
+- **Not done:** extra stock video. Wikimedia Commons answered HTTP 429 (rate limit) to almost every search from this
+  environment, and no clip's licence could be confirmed, so none was used. Open issue: the "Quote with confidence"
+  statement overlaps the Power BI header in beat 7.

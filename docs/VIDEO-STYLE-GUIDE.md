@@ -1,6 +1,6 @@
 ---
 title: "Video Style Guide: logistics data videos"
-subtitle: "The editing structure every video follows. Version 1.3, 14 Dec 2026"
+subtitle: "The editing structure every video follows. Version 1.4, 14 Dec 2026"
 ---
 
 # How to use this guide
@@ -79,17 +79,20 @@ Inter is free (SIL Open Font License, from Google Fonts). If CapCut does not lis
 | Exposure | Expose for the face, not the wall. If the background is near clipping, pull highlights (curve 1.0 → 0.93) and lift shadows (0.25 → 0.30). |
 | Lip sync | Never lay VO over a face that is talking. Use silent "look to camera" holds (2–3 s) before the VO starts, or put the face in a frame on the end card. |
 | Personal footage | Max about 10 s per source clip per video (agreed in Video 1B). |
+| Static shots | Crop in to about 88 % of the frame (rescaled to 1080p): it hides edge clutter and reads calmer than the full frame. No shot of an empty desk or laptop on its own as an ending: it reads as dead air. |
 | Colour grade | Problem beats (before the guide appears): cooler, saturation 0.72. Solution beats: warm, saturation 1.05. The shift sells the change without words. |
 
 # 7. B-roll style
 
 - **Source:** your own work only: dashboards, charts, pipelines, GitHub Actions, Power BI. Rendered from the
-  repositories at 1920×1080 (`stock/`, `clips/`). No stock photos: they need licences and clash with
-  real footage.
+  repositories at 1920×1080 (`stock/`, `clips/`). Openly licensed stock video (CC0, public domain, CC BY) may be added for
+  energy, with the credit in the project README; no stock photos.
 - **Art style:** flat, clean product UI on a **Cream background** with a soft Espresso drop shadow
   (blur 22, offset 16 px down, 20 % opacity). Card top borders in Walnut; the "result" card in Caramel.
 - **Pop-in:** every card scales 88 % → 100 % in 0.35 s with a 2.5 % overshoot (ease-out cubic), then pushes in
   slowly by 3.5 % for the rest of the shot. Nothing on screen is ever fully static.
+- **Scrolls:** move a whole number of pixels every frame (`crop` y = px × n, e.g. 6 px for a 6 s page scroll).
+  A scroll computed from time (`(ih-1080)·t/dur`) lands on uneven 6/7 px steps and reads as camera shake.
 - **Emphasis zoom:** to show one number or range, zoom 2–2.2× toward it with ease-out over 80 % of the shot.
 - **Shot length:** 4–6 s in problem beats, 3–5 s in solution beats (energy rises).
 - **Screen recordings (OBS, Power BI, GitHub):** before cutting, scan the whole recording for anything private:
@@ -115,18 +118,19 @@ Inter is free (SIL Open Font License, from Google Fonts). If CapCut does not lis
 | Layer | Source | Level |
 | --- | --- | --- |
 | Voice-over | Phone or USB mic, quiet room. Chain: high-pass 80 Hz → compressor 3:1 at −24 dB → loudness −16 LUFS per take | Reference |
-| Ambient | Room tone from your own location (Video 1B: the desk clip) under the problem beats only | About 24 dB under VO |
-| Soundtrack | Soft, pensive bed for the problem beats; lift when the narrator appears (arpeggio enters); peak at the payoff beat; fade out on the end card | 18–20 dB under VO, ducked further while you speak (sidechain, ratio 4:1) |
-| Sound effects | Whoosh into the "how it works" beat and on the face-to-card cut; soft click when a zoom lands on the key number | −6 dB, short (≤ 0.7 s) |
+| Ambient | Room tone from your own location (Video 1B: the desk clip) under the problem beats only | About 21 dB under VO (+12 dB on the raw clip) |
+| Soundtrack | **Deep ambient bed** (owner's choice, Video 1B v5): saturated sub drone + dark filtered chord + breathing air. Minor colour under the problem beats, major from the guide's entrance, filter opens at the payoff beat; soft kalimba plucks (pentatonic) from the guide's entrance keep it light; fade out on the end card | About 12–14 dB under VO: bed normalised to −20 LUFS, then −7 dB, ducked while you speak (sidechain 3:1) |
+| Sound effects | **Playful and cartoon-like**, timed to the words they comment on (cue sheet in `finish.py`): clock ticks under "Monday morning", slide whistle down/up on "guess low/high", a chomp on "eats your margin", a boing on "gut feel", a sad trombone after "until it doesn't", pops on card entrances and on "no copying, no pasting", sparkles on the guide's name and "already done", a ka-ching on "knowing your numbers". Keep whooshes on the face-to-card cut and into the "how it works" beat | Bus −3 dB; loudest hits about 4 dB under the loudest VO; land in the gaps between words, never on top of a keyword |
+| Voice moments | Playful treatment of 4–5 short phrases, words always clear and captions unchanged: pitch down on "guess low", up on "guess high" (rubberband), a radio filter on "whatever the news said", a deflating pitch drop with vibrato on "until it doesn't", a dreamy echo on "while you sleep" | 25 ms crossfades in and out of each treated phrase |
 | Master | Final loudness | −14 LUFS integrated, true peak −1.5 dBTP |
 
-**Soundtrack source:** search Freesound (API key saved on the cloud environment) and Openverse with the licence
-filter "commercial use + modification" (CC0 or CC BY). Record the track, author, licence and link in the project README;
-CC BY needs a credit line in the post. Video 1B v4 uses a CC BY 3.0 track from Jamendo (credit in the project README).
-Openverse's anonymous limit is about 2 searches an hour from this environment, so batch the searches. Prefer CC BY
-or CC0; avoid CC BY-SA (share-alike would apply to the whole video) and anything marked NC for client work.
-**Music edit:** quiet section under the problem beats, then a 1.5 s crossfade into a fuller section at the
-guide's entrance; 1.5 s fade-in, 3 s fade-out; bed normalised to −19.5 LUFS, then −17 dB, then ducked.
+**Soundtrack source:** default to the synthesised bed and effects in `work/sound.py` (owned, nothing to license or credit).
+For a found track, search Freesound (API key saved on the cloud environment) and Openverse with the licence filter
+"commercial use + modification" (CC0 or CC BY), and record the track, author, licence and link in the project README; CC BY needs a
+credit line in the post. Openverse's anonymous limit is about 2 searches an hour from this environment; Wikimedia Commons
+also rate-limits (HTTP 429) after a few searches, so batch searches and send a plain User-Agent with no personal details.
+Avoid CC BY-SA (share-alike would apply to the whole video) and anything marked NC for client work. Video 1B v4 used a
+CC BY 3.0 violin track from Jamendo; the owner replaced it in v5 with the deep ambient bed.
 **Freesound key:** a network secret on host `freesound.org`, header `Authorization`, prefix `Token`, value = the
 "Client secret/Api key" (not the Client id). It still failed to authenticate on 14 Dec 2026; recheck before relying on it. Before publishing, swap it for
 a track you are licensed to use (for example the YouTube Audio Library, whose licence terms are shown per
@@ -153,7 +157,7 @@ track, or a paid library such as Epidemic Sound or Artlist) and record the licen
 | 4 Meeting the guide | 11–12 s | Face hold + lower third → proof card | Dip in, warm |
 | 5 Threshold | 11 s | How-it-works diagram → automation proof | Warm |
 | 6 Trials and reward | 14–15 s | Tiles → zoom to range → model scores | Warm |
-| 7 Return with the elixir | 12–13 s | Secondary charts → calm desk | Warm |
+| 7 Return with the elixir | 12–13 s | Secondary charts → live product (no empty-desk shot) | Warm |
 | 8 Call to action | 13–14 s | Product top → end card with face | Warm |
 
 # 12. Before publishing: checklist
@@ -181,6 +185,10 @@ Cream on Espresso box) and the statement style, save the Brown palette as custom
 rendered clips and the PNG graphics as media.
 
 # Changelog
+
+- **1.4, 14 Dec 2026:** deep ambient synthesised bed replaces the violin track; playful cartoon sound effects and
+  voice moments added; bed and room tone raised about 4 dB; static shots cropped in; whole-pixel scrolls (fixes the
+  "shaking" opening); no empty-desk ending shot.
 
 - **1.3, 14 Dec 2026:** licensed soundtrack (CC BY) replaces the synth placeholder; music-sourcing rules,
   music-edit recipe and Freesound key setup recorded.

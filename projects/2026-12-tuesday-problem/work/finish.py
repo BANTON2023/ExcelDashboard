@@ -11,6 +11,7 @@ SEG, VO, GFX, AUD = f"{HERE}/seg", f"{HERE}/vo", f"{HERE}/gfx", f"{HERE}/audio"
 OUT = f"{HERE}/../export"
 os.makedirs(AUD, exist_ok=True); os.makedirs(OUT, exist_ok=True)
 SR = 48000
+BED_DB = float(os.environ.get('BED_DB', -7))   # v5: bed raised about 4 dB vs v4 (owner's request), still ducked under the VO
 TEMPO = 1.08                                   # v2: VO sped up 8 %, pitch kept (atempo)
 BEAT_DUR = [10.5, 8.0, 12.8, 10.4, 10.0, 12.8, 11.3, 12.8]
 TOTAL = round(sum(BEAT_DUR), 2)
@@ -71,74 +72,89 @@ for s, e, text in TXT:
     ass.append(f"Dialogue: 2,{ts(s)},{ts(e)},Txt,,0,0,0,,{{\\fad(220,220)\\move(70,96,110,96,0,280)}}{text}")
 open(f"{HERE}/captions.ass", "w").write("\n".join(ass) + "\n")
 
-# ---------- music bed (placeholder, synthesized: replace with a licensed track) ----------
+# ---------- v5 sound: deep ambient bed + playful layer + cartoon SFX (all synthesised, see sound.py) ----------
+import sys; sys.path.insert(0, HERE)
+import sound as snd
 def write_wav(path, x):
-    x = np.clip(x, -1, 1); st = (np.stack([x, x], 1) * 32767).astype(np.int16)
+    x = np.clip(x, -1, 1)
+    if x.ndim == 1: x = np.stack([x, x], 1)
     with wave.open(path, "wb") as w:
-        w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes(st.tobytes())
-t = np.arange(int(TOTAL * SR)) / SR
-CH = [[110, 130.81, 164.81, 220], [87.31, 110, 130.81, 174.61], [130.81, 164.81, 196, 261.63], [98, 123.47, 146.83, 196]]
-pad = np.zeros_like(t)
-for k in range(int(TOTAL // 4) + 2):                      # one chord every 4 s, overlapping fades
-    st, en = k * 4 - 0.6, k * 4 + 4.6
-    m = (t >= max(st, 0)) & (t < min(en, TOTAL)); tt = t[m] - st
-    env = np.minimum(1, tt / 1.2) * np.minimum(1, (en - st - tt) / 1.2)
-    for f in CH[k % 4]:
-        for det in (-0.6, 0.6):
-            pad[m] += env * (np.sin(2 * np.pi * (f + det) * t[m]) + 0.25 * np.sin(2 * np.pi * 2 * (f + det) * t[m]))
-pad /= np.abs(pad).max()
-arp = np.zeros_like(t); step = 60 / 92 / 2                 # eighth notes at 92 bpm, from beat 4
+        w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x * 32767).astype(np.int16).tobytes())
+def read_wav(path):
+    with wave.open(path) as w:
+        x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(float) / 32768
+        return x.reshape(-1, w.getnchannels()).mean(1)
 B4, B7, B8 = BEAT_START[3], BEAT_START[6], BEAT_START[7]
-for n in range(int((TOTAL - B4) / step)):
-    t0 = B4 + n * step; chord = CH[int(t0 // 4) % 4]; f = chord[n % 4] * 2
-    m = (t >= t0) & (t < t0 + 0.6); tt = t[m] - t0
-    arp[m] += np.exp(-tt * 7) * np.sin(2 * np.pi * f * tt) * (0.6 + 0.4 * np.exp(-tt * 30))
-arp /= np.abs(arp).max()
-lvl = np.interp(t, [0, 3, B4 - .5, B4 + 1, B7 - .5, B7 + 1.5, B8, TOTAL - 3, TOTAL], [0, .45, .45, .7, .7, 1, 1, .8, 0])
-arp_lvl = np.interp(t, [0, B4 - .1, B4 + 1, B7 - .5, B7 + 1.5, TOTAL - 3, TOTAL], [0, 0, .35, .35, .5, .4, 0])
-write_wav(f"{AUD}/music_raw.wav", 0.5 * (pad * lvl + arp * arp_lvl))
+bed = snd.ambient_bed(TOTAL, guide_at=B4 + 2.4, lift_at=B7, out_at=B8 + 5.3)
+bed += 0.45 * snd.plucks(TOTAL, start=B4 + 2.6, end=B8 + 5.0)          # playful kalimba from the guide's entrance
+write_wav(f"{AUD}/music_raw.wav", snd._norm(bed, 0.9))
+# v4's violin track (Adele Vivari, CC BY 3.0) is retired: the owner wanted a deep ambient bed instead.
 
-# ---------- v4: licensed soundtrack replaces the synth bed ----------
-# "Dieu N'est Pas Numérique (Violin Ambient Duet Mix)" by Adele Vivari, CC BY 3.0,
-# https://www.jamendo.com/track/2323647 (licence in the file's ID3 tags). Credit required in the post.
-TRACK = f"{HERE}/music/j2323647.mp3"
-if os.path.exists(TRACK):
-    B4 = BEAT_START[3]; XF = 1.5
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", TRACK, "-i", TRACK, "-filter_complex",
-        f"[0]atrim=0:{B4 + XF},asetpts=PTS-STARTPTS[a];"                       # quiet opening under beats 1-3
-        f"[1]atrim=120:{120 + TOTAL - B4 + XF},asetpts=PTS-STARTPTS[b];"      # fuller section from the guide's entrance
-        f"[a][b]acrossfade=d={XF}:c1=tri:c2=tri,afade=t=in:d=1.5,afade=t=out:st={TOTAL - 3}:d=3,"
-        "loudnorm=I=-19.5:TP=-3:LRA=8,aresample=48000,aformat=channel_layouts=stereo",
-        "-t", str(TOTAL), f"{AUD}/music_raw.wav"], check=True)
-
-# ---------- sound effects ----------
-def whoosh(d=0.7):
-    n = int(d * SR); x = np.random.default_rng(1).standard_normal(n)
-    y = np.zeros(n); a = 0
-    cut = np.linspace(0.02, 0.35, n) ** 1.2              # rising brightness
-    for i in range(n): a += cut[i] * (x[i] - a); y[i] = a
-    env = np.sin(np.linspace(0, np.pi, n)) ** 2
-    return y * env / np.abs(y * env).max()
-def click():
-    n = int(0.06 * SR); tt = np.arange(n) / SR
-    return np.exp(-tt * 120) * np.sin(2 * np.pi * 2400 * tt)
-sfx = np.zeros_like(t)
-for at, x, v in [(B4 + 2.6 - 0.35, whoosh(), .5), (BEAT_START[4] - 0.4, whoosh(), .6), (BEAT_START[5] + 4.0 + 1.0, click(), .5)]:
-    i = int(at * SR); sfx[i:i + len(x)] += v * x[:len(sfx) - i]
+# SFX cue sheet: (global time, sound, gain). Cues on words use g(beat, VO time); cues on cuts use beat starts.
+cues = [
+ (g(1, 2.88), snd.clock(8), .22),                          # "Monday morning..." clock ticking
+ (g(1, 10.0) + .05, snd.slide_whistle(.4, 700, 1300), .30), # "...what fuel will cost?" a questioning lift
+ (BEAT_START[1], snd.pop(650), .35),                       # card pops in
+ (g(2, 1.25), snd.slide_whistle(.5, 1400, 420), .34),      # "Guess low" falls
+ (g(2, 3.62), snd.chomp(), .42),                           # "...eats your margin" chomp
+ (g(2, 5.05), snd.slide_whistle(.45, 450, 1500), .34),     # "Guess high" rises
+ (g(2, 7.65), snd.whoosh(.45, 4), .30),                    # customer zips off to someone cheaper
+ (g(3, 4.2), snd.boing(), .40),                            # "gut feel" boing
+ (g(3, 12.9), snd.sad_trombone(), .40),                    # "until it doesn't" sad trombone
+ (B4 + 2.6 - .35, snd.whoosh(.7, 1), .45),                 # head -> refresh card
+ (g(4, .05), snd.sparkle(), .22),                          # "I'm Austin" (lower third)
+ (BEAT_START[4] - .4, snd.whoosh(.7, 2), .45),             # into beat 5
+ (g(5, 5.75), snd.pop(900), .40), (g(5, 7.0), snd.pop(1100), .40),   # "No copying, no pasting"
+ (g(5, 9.45), snd.sparkle(seed=5), .25),                   # "already done"
+ (BEAT_START[5], snd.pop(650), .30),                       # tiles card pops in
+ (g(6, 5.9), snd.bloop(), .30),                            # "six months"
+ (BEAT_START[5] + 5.0, snd.tick(2400, .06), .35),          # model-score cut
+ (BEAT_START[6], snd.pop(650), .30),                       # freight card pops in
+ (g(7, 10.85), snd.ka_ching(), .34),                       # "knowing your numbers"
+ (BEAT_START[7], snd.pop(650), .30),                       # dashboard card
+ (g(8, 11.5), snd.sparkle(seed=9), .28),                   # "Let's build yours"
+]
+sfx = np.zeros(int(TOTAL * SR))
+for at, x, v in cues:
+    i = int(at * SR); m = max(0, min(len(x), len(sfx) - i)); sfx[i:i + m] += v * x[:m]
 write_wav(f"{AUD}/sfx.wav", sfx)
+
+# ---------- v5 playful voice moments: the words stay clear and the captions stay on ----------
+# (beat, VO start, VO end, ffmpeg filter on that stretch). Times are in the n{b}.wav clock, like CAPS.
+VOICE_FX = [
+ (2, 0.05, 1.36, "rubberband=pitch=0.84,volume=2dB"),                                  # "Guess low," a little lower
+ (2, 4.00, 5.18, "rubberband=pitch=1.2,volume=2dB"),                                   # "Guess high," a little higher
+ (3, 7.12, 9.88, "highpass=f=450,lowpass=f=3000,acompressor=threshold=0.1:ratio=6,volume=10dB"),  # the news: radio
+ (3, 11.78, 12.98, "rubberband=pitch=0.88,vibrato=f=5:d=0.2,volume=2dB"),              # "until it doesn't." deflates
+]
+ECHO = [(5, 7.33, 8.36)]                                                    # "While you sleep," dreamy echo
+RAMP = int(0.025 * SR)
+for b in range(1, 9):
+    dry = read_wav(f"{VO}/n{b}.wav"); y = dry.copy()
+    for bb, s, e, flt_ in [v for v in VOICE_FX if v[0] == b]:
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"{VO}/n{b}.wav", "-af", flt_, "-ar", str(SR), "-ac", "1", f"{AUD}/vfx.wav"], check=True)
+        wet = read_wav(f"{AUD}/vfx.wav")[:len(dry)]; wet = np.pad(wet, (0, len(dry) - len(wet)))
+        m = np.zeros(len(dry)); i0, i1 = int(s * SR), int(e * SR); m[i0:i1] = 1
+        m = np.convolve(m, np.ones(RAMP) / RAMP, "same")
+        y = y * (1 - m) + wet * m
+    for bb, s, e in [v for v in ECHO if v[0] == b]:
+        seg = dry[int(s * SR):int(e * SR)]
+        for dl, gn in ((0.22, .45), (0.44, .28), (0.66, .16)):
+            i = int((s + dl) * SR); n_ = min(len(seg), len(y) - i); y[i:i + n_] += gn * seg[:n_]
+    write_wav(f"{AUD}/vo{b}.wav", y)
 
 # ---------- mix ----------
 vo_in = []; flt = []
 for b in range(1, 9):
-    vo_in += ["-i", f"{VO}/n{b}.wav"]  # sped up in the filter below
+    vo_in += ["-i", f"{AUD}/vo{b}.wav"]  # n{b} + v5 voice moments; sped up below
     ms = int(g(b, 0) * 1000)
     flt.append(f"[{b - 1}]atempo={TEMPO},aformat=channel_layouts=stereo,adelay={ms}|{ms}[v{b}]")
 flt.append("".join(f"[v{b}]" for b in range(1, 9)) + f"amix=inputs=8:normalize=0,apad=whole_dur={TOTAL}[vo]")
 flt.append("[vo]asplit[vo1][vokey]")
-flt.append(f"[8]atrim=0:{B4},afade=t=out:st={B4 - 2}:d=2,volume=9dB,aformat=channel_layouts=stereo,apad=whole_dur={TOTAL}[amb]")
-flt.append("[9]aecho=0.8:0.7:60|120:0.3|0.2,lowpass=f=5000,volume=-17dB[mus0]")
-flt.append("[mus0][vokey]sidechaincompress=threshold=0.04:ratio=4:attack=40:release=500[mus]")
-flt.append("[10]volume=-6dB[fx]")
+flt.append(f"[8]atrim=0:{B4},afade=t=out:st={B4 - 2}:d=2,volume=12dB,aformat=channel_layouts=stereo,apad=whole_dur={TOTAL}[amb]")
+flt.append("[9]aecho=0.8:0.7:90|170:0.3|0.2,loudnorm=I=-20:TP=-4:LRA=10,volume=BEDdB[mus0]".replace("BED", str(BED_DB)))
+flt.append("[mus0][vokey]sidechaincompress=threshold=0.05:ratio=3:attack=40:release=600[mus]")
+flt.append("[10]volume=-3dB[fx]")
 flt.append("[vo1][amb][mus][fx]amix=inputs=4:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=9,aresample=48000[mix]")
 subprocess.run(["ffmpeg", "-v", "error", "-y", *vo_in, "-i", B_CLIP, "-i", f"{AUD}/music_raw.wav", "-i", f"{AUD}/sfx.wav",
                 "-filter_complex", ";".join(flt), "-map", "[mix]", "-t", str(TOTAL), f"{AUD}/mix.wav"], check=True)
@@ -149,9 +165,9 @@ subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"{SEG}/picture.mp4", "-loo
                 f"[1]format=rgba,fade=in:st={B4 + .4}:d=0.3:alpha=1,fade=out:st={B4 + 5.6}:d=0.3:alpha=1[lt];"
                 f"[0][lt]overlay=0:0:enable='between(t,{B4 + .4},{B4 + 6})':shortest=1,ass={HERE}/captions.ass[v]",
                 "-map", "[v]", "-map", "2:a", "-t", str(TOTAL), "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p",
-                "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", f"{OUT}/tuesday-problem_roughcut_v4_16x9.mp4"], check=True)
+                "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", f"{OUT}/tuesday-problem_roughcut_v5_16x9.mp4"], check=True)
 # small preview for Drive / phone review (< 7 MB)
-MASTER = f"{OUT}/tuesday-problem_roughcut_v4_16x9.mp4"; PREV = f"{OUT}/tuesday-problem_roughcut_v4_preview_720p.mp4"
+MASTER = f"{OUT}/tuesday-problem_roughcut_v5_16x9.mp4"; PREV = f"{OUT}/tuesday-problem_roughcut_v5_preview_720p.mp4"
 for ps in (1, 2):
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", MASTER, "-vf", "scale=1280:720", "-c:v", "libx264", "-b:v", "430k",
                     "-preset", "slow", "-pass", str(ps), "-passlogfile", f"{AUD}/x264", *(["-an", "-f", "null", "/dev/null"] if ps == 1 else
