@@ -201,3 +201,119 @@ def chomp():
         x = x + 0.5 * _norm(cr)
         i = int(st * SR); out[i:i + len(x)] += x
     return _norm(out)
+
+
+# ------------------------------------------------------------------ v10: trucking / industry sound effects
+# Owner (short cut): fewer cartoon "boops and pops"; use sounds from the trade instead.
+def _bp(x, lo, hi, order=2):
+    return signal.sosfilt(signal.butter(order, [lo, hi], "band", fs=SR, output="sos"), x)
+
+
+def air_brake(d=0.75):
+    """Truck air-brake release: a short valve chuff, then a bright hiss that decays."""
+    n = int(d * SR); tt = np.arange(n) / SR
+    hiss = _bp(RNG.standard_normal(n), 2500, 9000) * np.exp(-tt * 4.5) * np.minimum(1, tt / 0.006)
+    chuff = _bp(RNG.standard_normal(n), 150, 900) * np.exp(-tt * 40)
+    return _norm(_norm(hiss) + 0.6 * _norm(chuff))
+
+
+def truck_horn(notes=((0.22, 0.12), (0.5, 0.0))):
+    """Two-tone air horn (about 165 + 208 Hz), given as (length, gap after) per blast."""
+    out = []
+    for d, gap in notes:
+        tt = _t(d); x = np.zeros(len(tt))
+        for f in (165.0, 208.0):
+            ph = 2 * np.pi * np.cumsum(f * (1 + 0.004 * np.sin(2 * np.pi * 5 * tt))) / SR
+            x += sum(np.sin(k * ph) / k for k in range(1, 12))
+        x = np.tanh(1.5 * sweep_lp(x, 2600, 2600))
+        out += [x * _env(len(tt), 0.03, 0.07), np.zeros(int(gap * SR))]
+    return _norm(np.concatenate(out))
+
+
+def reverse_beeper(n=3, f=1150.0, on=0.28, off=0.22):
+    """Back-up alarm: the 'beep beep beep' of a reversing truck."""
+    tt = _t(on); b = (np.sin(2 * np.pi * f * tt) + 0.25 * np.sign(np.sin(2 * np.pi * f * tt))) * _env(len(tt), 0.005, 0.01)
+    b = sweep_lp(b, 4000, 4000)
+    return _norm(np.concatenate([np.concatenate([b, np.zeros(int(off * SR))]) for _ in range(n)]))
+
+
+def turn_signal(n=6, period=0.38):
+    """Indicator relay: alternating click-on / click-off."""
+    out = np.zeros(int((n * period + 0.1) * SR))
+    for k in range(n):
+        tt = _t(0.03); f = 1800 if k % 2 == 0 else 1250
+        x = np.sin(2 * np.pi * f * tt) * np.exp(-tt * 220) + 0.4 * _bp(RNG.standard_normal(len(tt)), 1500, 6000) * np.exp(-tt * 300)
+        i = int(k * period * SR); out[i:i + len(x)] += x * (1 if k % 2 == 0 else 0.7)
+    return _norm(out)
+
+
+def cb_squelch(d=0.22):
+    """CB radio key-up: click, burst of band-limited static, squelch tail."""
+    n = int(d * SR); tt = np.arange(n) / SR
+    st = _bp(RNG.standard_normal(n), 400, 3200, 4) * (0.35 + 0.65 * np.exp(-tt * 12))
+    st *= np.minimum(1, tt / 0.004) * np.clip((d - tt) / 0.03, 0, 1)
+    click = np.zeros(n); click[:int(0.004 * SR)] = 1
+    return _norm(st + 0.5 * click)
+
+
+def engine(d, f0, f1, rough=0.3, seed=2):
+    """Diesel engine tone sweeping f0 -> f1 Hz (firing frequency), with combustion roughness."""
+    tt = _t(d); f = f0 + (f1 - f0) * tt / d
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    x = sum(np.sin(k * ph + k) / k ** 0.8 for k in range(1, 16))
+    x *= 1 + rough * _bp(np.random.default_rng(seed).standard_normal(len(tt)), 5, 40, 1) * 4
+    return _norm(sweep_lp(x, 700, 700) + 0.15 * sweep_lp(np.random.default_rng(seed).standard_normal(len(tt)), 400, 400))
+
+
+def truck_passby(d=1.3):
+    """A truck passing close: engine pitch drops (Doppler), level swells and falls, stereo L -> R. Returns (n, 2)."""
+    x = engine(d, 62, 48, 0.25); tt = _t(d)
+    amp = np.exp(-((tt - d * 0.45) / (d * 0.22)) ** 2)
+    x = x * amp + 0.4 * _bp(RNG.standard_normal(len(tt)), 300, 3000) * amp ** 2     # tyre/air noise
+    pan = np.clip(tt / d, 0, 1)
+    return _norm(np.stack([x * np.sqrt(1 - pan), x * np.sqrt(pan)], 1))
+
+
+def engine_stall():
+    """Engine sputters and dies (the 'until it doesn't' gag): uneven firing, pitch sinking, then a last cough."""
+    d = 1.5; tt = _t(d)
+    x = engine(d, 38, 14, 0.9, seed=5)
+    gate = (np.sin(2 * np.pi * np.cumsum(np.linspace(9, 3, len(tt))) / SR) > -0.2).astype(float)
+    gate = np.convolve(gate, np.ones(400) / 400, "same")
+    x = x * gate * np.clip((d - tt) / 0.5, 0, 1) * np.minimum(1, tt / 0.02)
+    cough = np.zeros(len(tt)); c = engine(0.12, 30, 22, 0.8, seed=9) * np.exp(-_t(0.12) * 25); i = int(1.25 * SR)
+    cough[i:i + len(c)] = c * 0.8
+    return _norm(x + cough)
+
+
+def fuel_nozzle(d=0.9):
+    """Pump nozzle: metal latch click, then the pump motor running."""
+    n = int(d * SR); tt = np.arange(n) / SR
+    click = _bp(RNG.standard_normal(n), 2500, 7000) * np.exp(-tt * 90)
+    motor = (np.sin(2 * np.pi * 118 * tt) + 0.5 * np.sin(2 * np.pi * 236 * tt) + 0.2 * _bp(RNG.standard_normal(n), 600, 2400))
+    motor *= np.clip((tt - 0.06) / 0.08, 0, 1) * np.clip((d - tt) / 0.25, 0, 1)
+    flow = _bp(RNG.standard_normal(n), 800, 4000) * np.clip((tt - 0.1) / 0.1, 0, 1) * np.clip((d - tt) / 0.25, 0, 1)
+    return _norm(_norm(click) + 0.35 * _norm(motor) + 0.25 * _norm(flow))
+
+
+def keyboard(n=7, seed=4):
+    """Fast typing on a laptop keyboard, ending on a heavier Enter."""
+    rng = np.random.default_rng(seed); out = np.zeros(int((n * 0.09 + 0.2) * SR)); t0 = 0.0
+    for k in range(n + 1):
+        tt = _t(0.04); heavy = k == n
+        x = _bp(rng.standard_normal(len(tt)), 1500 if heavy else 2500, 7000) * np.exp(-tt * (90 if heavy else 160))
+        x += (0.6 if heavy else 0.2) * np.sin(2 * np.pi * (180 if heavy else 400) * tt) * np.exp(-tt * 60)
+        i = int(t0 * SR); out[i:i + len(x)] += x * (1.2 if heavy else rng.uniform(0.6, 1))
+        t0 += rng.uniform(0.06, 0.11) + (0.08 if k == n - 1 else 0)
+    return _norm(out)
+
+
+def low_pulse(total, start, end, bpm=100):
+    """Soft sub pulse (kick-like) that drives the solution half. Returns mono."""
+    out = np.zeros(int(total * SR)); step = 60 / bpm
+    tt = _t(0.35); k = np.sin(2 * np.pi * np.cumsum(55 + 60 * np.exp(-tt * 30)) / SR) * np.exp(-tt * 9)
+    t0 = start
+    while t0 < end:
+        i = int(t0 * SR); m = min(len(k), len(out) - i); out[i:i + m] += k[:m]; t0 += step
+    t = np.arange(len(out)) / SR
+    return out * np.interp(t, [start, start + 1.5, end - 1.5, end], [0, 1, 1, 0], left=0, right=0)

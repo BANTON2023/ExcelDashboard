@@ -1,6 +1,6 @@
 ---
 title: "Video Style Guide: logistics data videos"
-subtitle: "The editing structure every video follows. Version 1.7, 14 Dec 2026"
+subtitle: "The editing structure every video follows. Version 1.8, 14 Dec 2026"
 ---
 
 # How to use this guide
@@ -74,6 +74,7 @@ Inter is free (SIL Open Font License, from Google Fonts). If CapCut does not lis
 | --- | --- |
 | Format | Master in 16:9, 1920×1080, 30 fps. Cut 9:16 (1080×1920) from the same timeline. |
 | 9:16 Reels cut | `work/vertical.py`, same timeline and mix. Per shot: face and road = centre 9:16 crop (the face clip is native 9:16); chart zooms = centre crop (the zoom target is centred); cards = fitted on plain Cream; screen recordings = fitted over a blurred copy; page scrolls rebuilt as vertical scrolls; vertical end card (`gfx/endcard_v.html`). Captions MarginV 520, statements at y 330, name tag top-left at y 200, all clear of the Reels buttons. |
+| 40 s short | `work/short.py`. VO at **1.2×** with rubberband (pitch and formants kept), cut by dropping whole phrases (the `KEEP` table), every cut snapped to the quietest 20 ms near the phrase boundary, 0.1 s between kept phrases. Shots 1.3–3.5 s, cuts on phrase starts, faster scrolls (4–7 px a frame). Video 1B short: 41.4 s. |
 | Length | 90–100 s for story ads; 30–45 s for cut-downs. |
 | A-roll (narrator) | Phone, eye level, window light on the face. 9:16 footage sits centred in 16:9 on a blurred, walnut-tinted copy of itself. |
 | Camera movement | Tripod or a propped phone for every shot. Handheld talking heads get stabilised (two-pass vidstab, smoothing 30, zoom 4 %). Target: jitter under 2 px a frame at 720p. |
@@ -127,7 +128,7 @@ Inter is free (SIL Open Font License, from Google Fonts). If CapCut does not lis
 | Voice-over | Phone or USB mic, quiet room. Chain: high-pass 80 Hz → compressor 3:1 at −24 dB → loudness −16 LUFS per take | Reference |
 | Ambient | Room tone from your own location (Video 1B: the desk clip) under the problem beats only | About 21 dB under VO (+12 dB on the raw clip) |
 | Soundtrack | **Deep ambient bed** (owner's choice, Video 1B v5): saturated sub drone + dark filtered chord + breathing air. Minor colour under the problem beats, major from the guide's entrance, filter opens at the payoff beat; soft kalimba plucks (pentatonic) from the guide's entrance keep it light; fade out on the end card | About 12–14 dB under VO: bed normalised to −20 LUFS, then −7 dB, ducked while you speak (sidechain 3:1) |
-| Sound effects | **Playful and cartoon-like**, timed to the words they comment on (cue sheet in `finish.py`): clock ticks under "Monday morning", slide whistle down/up on "guess low/high", a chomp on "eats your margin", a boing on "gut feel", a sad trombone after "until it doesn't", pops on card entrances and on "no copying, no pasting", sparkles on the guide's name and "already done", a ka-ching on "knowing your numbers". Keep whooshes on the face-to-card cut and into the "how it works" beat | Bus −3 dB; loudest hits about 4 dB under the loudest VO; land in the gaps between words, never on top of a keyword |
+| Sound effects | **From the trade, not cartoons** (owner, short cut): truck pass-by on cuts to the road, indicator ticks, fuel-nozzle click, air-brake hiss, reverse beeper, horn, CB-radio squelch, an engine stall for "until it doesn't", keyboard, cash register (`sound.py`, v10 section). The earlier cartoon set (boing, slide whistle, pops) is retired: it read as artificial. Previously: **Playful and cartoon-like**, timed to the words they comment on (cue sheet in `finish.py`): clock ticks under "Monday morning", slide whistle down/up on "guess low/high", a chomp on "eats your margin", a boing on "gut feel", a sad trombone after "until it doesn't", pops on card entrances and on "no copying, no pasting", sparkles on the guide's name and "already done", a ka-ching on "knowing your numbers". Keep whooshes on the face-to-card cut and into the "how it works" beat | Bus −3 dB; loudest hits about 4 dB under the loudest VO; land in the gaps between words, never on top of a keyword |
 | Voice moments | Playful treatment of 4–5 short phrases, words always clear and captions unchanged: pitch down on "guess low", up on "guess high" (rubberband), a radio filter on "whatever the news said", a deflating pitch drop with vibrato on "until it doesn't", a dreamy echo on "while you sleep" | 25 ms crossfades in and out of each treated phrase |
 | Master | Final loudness | −14 LUFS integrated, true peak −1.5 dBTP |
 
@@ -192,6 +193,8 @@ Cream on Espresso box) and the statement style, save the Brown palette as custom
 rendered clips and the PNG graphics as media.
 
 # Changelog
+
+- **1.8, 14 Dec 2026:** 40 s short at 1.2× VO (`short.py`); trucking sound effects replace the cartoon set; soft sub pulse under the solution half.
 
 - **1.7, 14 Dec 2026:** 9:16 Reels cut layout rules and `vertical.py`.
 
