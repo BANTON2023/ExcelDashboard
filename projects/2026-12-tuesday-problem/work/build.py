@@ -1,0 +1,107 @@
+#!/usr/bin/env python3
+"""Rough cut builder for Video 1B "The Tuesday Problem" (16:9, 1920x1080, 30 fps).
+
+Follows docs/VIDEO-STYLE-GUIDE.md. Re-run after changing any input; every step is ffmpeg.
+Inputs that are personal (VO, phone footage) are read from UPLOADS and are not in git.
+"""
+import os, subprocess, glob
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+UP = "/root/.claude/uploads/75be6593-20e3-5be7-aca7-273262afa00f"
+G = f"{HERE}/gfx"; S = f"{HERE}/../stock"; V = f"{HERE}/vo"; O = f"{HERE}/seg"
+os.makedirs(O, exist_ok=True)
+A_CLIP = glob.glob(f"{UP}/b42af768-*.mov")[0]          # talking head, 9:16
+B_CLIP = f"{UP}/1d59fa2c-IMG_7965.mp4"                   # desk + laptop, 16:9
+CREAM = "0xF4ECE1"; ESP = "0x2B1D14"; WAL = "0x5A3A26"
+COOL = "eq=saturation=0.72:contrast=1.03,colorbalance=bs=0.06:bm=0.04:rs=-0.04"   # beats 1-3
+WARM = "eq=saturation=1.05,colorbalance=rs=0.03:rm=0.02:bs=-0.03"                 # beats 4-8
+
+def run(args):
+    if os.environ.get("REUSE") and "/tmp/" in args[-1] and os.path.exists(args[-1]):
+        return
+    subprocess.run(["ffmpeg", "-v", "error", "-y", *args], check=True)
+
+ENC = ["-r", "30", "-pix_fmt", "yuv420p", "-c:v", "libx264", "-crf", "17", "-preset", "medium", "-an"]
+
+def pop(img, dur, out, grade=WARM, push=0.035):
+    """Card on cream: pops in (0.35 s, slight overshoot) then pushes in slowly."""
+    s = f"if(lt(t,0.35),0.88+0.12*(1-pow(1-t/0.35,3))+0.025*sin(PI*t/0.35),1+{push}*(t-0.35)/{dur-0.35})"
+    run(["-f", "lavfi", "-i", f"color=c={CREAM}:s=1920x1080:r=30:d={dur}", "-loop", "1", "-framerate", "30", "-i", img,
+         "-filter_complex", f"[1]scale=w='trunc(1920*{s}/2)*2':h=-2:eval=frame[s];[0][s]overlay=x=(W-w)/2:y=(H-h)/2:eval=frame:shortest=1,{grade}",
+         "-t", str(dur), *ENC, out])
+
+def zoom_to(img, dur, out, fx, fy, zmax, grade=WARM):
+    """Card on cream, eased zoom toward point (fx, fy) in 0..1 of the frame."""
+    z = f"(1+{zmax-1}*(1-pow(1-min(1,t/{dur*0.8}),3)))"
+    run(["-f", "lavfi", "-i", f"color=c={CREAM}:s=1920x1080:r=30:d={dur}", "-loop", "1", "-framerate", "30", "-i", img,
+         "-filter_complex", f"[1]scale=w='trunc(1920*{z}/2)*2':h=-2:eval=frame[s];[0][s]overlay=x='960-{fx}*w':y='540-{fy}*h':eval=frame:shortest=1,{grade}",
+         "-t", str(dur), *ENC, out])
+
+def scroll(img, dur, out, grade, frac=1.0):
+    run(["-loop", "1", "-framerate", "30", "-i", img, "-vf",
+         f"crop=1920:1080:0:'(ih-1080)*{frac}*(t/{dur})',{grade}", "-t", str(dur), *ENC, out])
+
+def phone16(src, ss, dur, out, grade):
+    run(["-ss", str(ss), "-i", src, "-t", str(dur), "-vf", f"scale=1920:1080,fps=30,{grade}", *ENC, out])
+
+def head(ss, dur, out, grade=WARM):
+    """9:16 talking head inside 16:9: sharp centre, blurred walnut-tinted fill."""
+    run(["-ss", str(ss), "-i", A_CLIP, "-t", str(dur), "-filter_complex",
+         "[0]fps=30,split[a][b];[a]scale=1920:-2,crop=1920:1080,boxblur=30:3,colorbalance=rs=0.08:bs=-0.08,eq=brightness=-0.12[bg];"
+         f"[b]scale=-2:1080[fg];[bg][fg]overlay=(W-w)/2:0,{grade}", *ENC, out])
+
+def endcard(dur, face_from, face_ss, out):
+    """End card; the talking head appears in a rounded frame on the right."""
+    run(["-loop", "1", "-framerate", "30", "-i", f"{G}/endcard.png", "-ss", str(face_ss), "-i", A_CLIP, "-filter_complex",
+         f"[1]fps=30,scale=520:-2,crop=520:760:0:60,format=rgba,geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':"
+         "a='if(gt(hypot(max(0,abs(X-260)-232),max(0,abs(Y-380)-352)),28),0,255)'[f];"
+         f"[f]fade=in:st=0:d=0.4:alpha=1,setpts=PTS-STARTPTS+{face_from}/TB[ff];"
+         f"[0][ff]overlay=x=1240:y=160:enable='gte(t,{face_from})':eof_action=pass,{WARM}",
+         "-t", str(dur), *ENC, out])
+
+def cat(parts, out, fade_in=0.0, fade_out=0.0, dur=None):
+    lst = f"{O}/list.txt"
+    with open(lst, "w") as f:
+        f.writelines(f"file '{p}'\n" for p in parts)
+    vf = []
+    if fade_in: vf.append(f"fade=in:st=0:d={fade_in}:color={WAL}")
+    if fade_out: vf.append(f"fade=out:st={dur-fade_out}:d={fade_out}:color={WAL}")
+    run(["-f", "concat", "-safe", "0", "-i", lst, *(["-vf", ",".join(vf)] if vf else []), *ENC, out])
+
+# ---------- picture, beat by beat ----------
+T = f"{O}/tmp"; os.makedirs(T, exist_ok=True)
+# Beat 1 (12.0 s): desk, then dashboard scroll. Cool grade.
+phone16(B_CLIP, 0.3, 5.0, f"{T}/1a.mp4", COOL)
+scroll(f"{S}/dash-fullpage.png", 7.0, f"{T}/1b.mp4", COOL, frac=0.55)
+cat([f"{T}/1a.mp4", f"{T}/1b.mp4"], f"{O}/b1.mp4")
+# Beat 2 (9.5 s): diesel chart pops, then zooms to where the guess lives.
+pop(f"{G}/f_diesel.png", 4.0, f"{T}/2a.mp4", COOL)
+zoom_to(f"{G}/f_diesel.png", 5.5, f"{T}/2b.mp4", 0.80, 0.50, 2.0, COOL)
+cat([f"{T}/2a.mp4", f"{T}/2b.mp4"], f"{O}/b2.mp4")
+# Beat 3 (14.0 s): the messy spreadsheet, scrolling. Dip to walnut at the end.
+scroll(f"{G}/sheet.png", 14.0, f"{T}/3a.mp4", COOL + ",vignette=PI/4", frac=0.5)
+cat([f"{T}/3a.mp4"], f"{O}/b3.mp4", fade_out=0.35, dur=14.0)
+# Beat 4 (11.5 s): talking head hold (3 s), then the refresh card. Warm from here on.
+head(0.0, 3.0, f"{T}/4a.mp4")
+pop(f"{G}/f_refresh.png", 8.5, f"{T}/4b.mp4")
+cat([f"{T}/4a.mp4", f"{T}/4b.mp4"], f"{O}/b4.mp4", fade_in=0.35)
+# Beat 5 (11.0 s): how it works, then refresh history.
+pop(f"{G}/f_diagram.png", 5.5, f"{T}/5a.mp4")
+pop(f"{G}/f_history.png", 5.5, f"{T}/5b.mp4")
+cat([f"{T}/5a.mp4", f"{T}/5b.mp4"], f"{O}/b5.mp4")
+# Beat 6 (14.5 s): tiles, forecast range zoom, model scores.
+pop(f"{G}/f_tiles.png", 4.5, f"{T}/6a.mp4")
+zoom_to(f"{G}/f_diesel.png", 5.0, f"{T}/6b.mp4", 0.86, 0.48, 2.2)
+pop(f"{G}/f_scores.png", 5.0, f"{T}/6c.mp4")
+cat([f"{T}/6a.mp4", f"{T}/6b.mp4", f"{T}/6c.mp4"], f"{O}/b6.mp4")
+# Beat 7 (12.5 s): freight + tonnage charts, then the laptop at rest.
+pop(f"{G}/f_freight.png", 3.8, f"{T}/7a.mp4")
+pop(f"{G}/f_tonnage.png", 3.7, f"{T}/7b.mp4")
+phone16(B_CLIP, 57.5, 5.0, f"{T}/7c.mp4", WARM)
+cat([f"{T}/7a.mp4", f"{T}/7b.mp4", f"{T}/7c.mp4"], f"{O}/b7.mp4")
+# Beat 8 (14.0 s): dashboard top, then end card with the face.
+pop(f"{S}/dash-top.png", 5.7, f"{T}/8a.mp4", push=0.02)
+endcard(8.3, 1.3, 14.7, f"{T}/8b.mp4")
+cat([f"{T}/8a.mp4", f"{T}/8b.mp4"], f"{O}/b8.mp4")
+cat([f"{O}/b{i}.mp4" for i in range(1, 9)], f"{O}/picture.mp4")
+print("picture done")

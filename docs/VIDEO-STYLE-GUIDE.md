@@ -1,0 +1,170 @@
+---
+title: "Video Style Guide: logistics data videos"
+subtitle: "The editing structure every video follows. Version 1.0, 14 Dec 2026"
+---
+
+# How to use this guide
+
+- **It is the rulebook.** Every video (single or batch) follows it unless a brief says otherwise.
+- **It is a living document.** When an edit makes a better decision, change the rule here, add a line to
+  the changelog at the end, and rebuild the PDF (`docs/build-style-guide-pdf.sh`).
+- **Values, not adjectives.** Every rule below is a number, hex colour, font or file, so a person, CapCut
+  or a script can apply it the same way every time.
+- **Reference build:** `projects/2026-12-tuesday-problem/` (Video 1B). Its `work/build.py` and
+  `work/finish.py` implement this guide in ffmpeg.
+
+# 1. Brand: the brown palette
+
+Brown fits the niche: freight, wood pallets, cardboard, diesel, earth. It is also the colour of the
+narrator's shirt in the talking-head footage, so the on-screen graphics match the person.
+
+| Name | Hex | Use |
+| --- | --- | --- |
+| Espresso | `#2B1D14` | Caption box, end-card background, text on light backgrounds |
+| Walnut | `#5A3A26` | On-screen text box, lower third, card top borders, dip transitions |
+| Maroon | `#6E2A2A` | Accent only (matches the shirt); never for text |
+| Caramel | `#D69A4E` | Keyword highlight, arrows, accent lines. **The only "loud" colour** |
+| Cream | `#F4ECE1` | B-roll background, caption text |
+| Sand | `#E6D8C3` | Secondary text on dark backgrounds |
+
+Rules: one caramel element per frame competes for attention at most. Never pure white (`#FFF`) or pure
+black backgrounds: use Cream and Espresso.
+
+# 2. Typography
+
+| Element | Font | Weight | Size at 1080p |
+| --- | --- | --- | --- |
+| Captions | Inter | Bold | 56 px |
+| On-screen statement | Inter Display | ExtraBold | 58 px |
+| Headings in graphics | Inter Display | ExtraBold | 64–96 px |
+| Body in graphics | Inter | Regular | 24–36 px |
+
+Inter is free (SIL Open Font License, from Google Fonts). If CapCut does not list it, install it on the device and pick it as a system font.
+
+# 3. Subtitles (captions)
+
+- **Style:** Cream text (`#F4ECE1`) on a solid Espresso box (`#2B1D14`, 100 % opacity, 14 px padding).
+  A solid box reads on both light dashboards and dark footage; outlines alone failed on cream cards.
+- **Keywords:** 1 per caption at most, in Caramel (`#D69A4E`). Pick the word that carries the cost or the
+  benefit: *fuel, margin, every week, confidence, freight, message*.
+- **Chunking:** 2–5 words per caption, broken at natural phrase boundaries, never mid-phrase.
+- **Position:** bottom centre, 70 px from the bottom edge (16:9). In 9:16, 22 % from the bottom, so the
+  platform's buttons don't cover it.
+- **Timing:** from script-aligned word timings; each caption stays until the next one starts
+  (max +0.25 s after the last word). 60 ms fade in and out.
+- **Source of truth:** captions are typed from the **script**, never from auto-captions. Speech
+  recognition misheard "fuel" as "fare" and "fail" in Video 1B.
+
+# 4. On-screen statements (the script's TXT track)
+
+- Walnut box (`#5A3A26`), Cream text, Inter Display ExtraBold 58 px, top-left (110 px from left, 96 px from top).
+- Enters with a 40 px slide from the left plus a fade (280 ms); leaves with a 220 ms fade.
+- One statement on screen at a time, 4–6 s each, max 7 words.
+
+# 5. Lower third
+
+- Caramel bar (12 px) + Walnut panel, name in Inter Display ExtraBold 56 px Cream, role in Inter 30 px Sand.
+- Bottom-left, 110 px from the left, 175 px from the bottom (clears the captions).
+- Shown the first time the narrator appears, for about 5.5 s, 300 ms fades.
+- File: `projects/2026-12-tuesday-problem/work/gfx/lowerthird.html` (rendered to a transparent PNG).
+
+# 6. Video style
+
+| Part | Rule |
+| --- | --- |
+| Format | Master in 16:9, 1920×1080, 30 fps. Cut 9:16 (1080×1920) from the same timeline. |
+| Length | 90–100 s for story ads; 30–45 s for cut-downs. |
+| A-roll (narrator) | Phone, eye level, window light on the face. 9:16 footage sits centred in 16:9 on a blurred, walnut-tinted copy of itself. |
+| Lip sync | Never lay VO over a face that is talking. Use silent "look to camera" holds (2–3 s) before the VO starts, or put the face in a frame on the end card. |
+| Personal footage | Max about 10 s per source clip per video (agreed in Video 1B). |
+| Colour grade | Problem beats (before the guide appears): cooler, saturation 0.72. Solution beats: warm, saturation 1.05. The shift sells the change without words. |
+
+# 7. B-roll style
+
+- **Source:** your own work only: dashboards, charts, pipelines, GitHub Actions, Power BI. Rendered from the
+  repositories at 1920×1080 (`stock/`, `clips/`). No stock photos: they need licences and clash with
+  real footage.
+- **Art style:** flat, clean product UI on a **Cream background** with a soft Espresso drop shadow
+  (blur 22, offset 16 px down, 20 % opacity). Card top borders in Walnut; the "result" card in Caramel.
+- **Pop-in:** every card scales 88 % → 100 % in 0.35 s with a 2.5 % overshoot (ease-out cubic), then pushes in
+  slowly by 3.5 % for the rest of the shot. Nothing on screen is ever fully static.
+- **Emphasis zoom:** to show one number or range, zoom 2–2.2× toward it with ease-out over 80 % of the shot.
+- **Shot length:** 4–6 s in problem beats, 3–5 s in solution beats (energy rises).
+- **Data honesty:** show numbers, don't read them aloud. Re-render the dashboard if it refreshes before
+  publishing, so the video matches the live page.
+
+# 8. Transitions
+
+| Where | Transition |
+| --- | --- |
+| Inside a beat | Hard cut on the phrase boundary |
+| Problem → guide (story turn) | Dip to Walnut: 0.35 s out, 0.35 s in |
+| Into the "how it works" beat | Hard cut + whoosh |
+| Card to card | The pop-in is the transition; no extra effect |
+| Never | Spins, page curls, glitches, star wipes |
+
+# 9. Sound
+
+| Layer | Source | Level |
+| --- | --- | --- |
+| Voice-over | Phone or USB mic, quiet room. Chain: high-pass 80 Hz → compressor 3:1 at −24 dB → loudness −16 LUFS per take | Reference |
+| Ambient | Room tone from your own location (Video 1B: the desk clip) under the problem beats only | About 24 dB under VO |
+| Soundtrack | Soft, pensive bed for the problem beats; lift when the narrator appears (arpeggio enters); peak at the payoff beat; fade out on the end card | 18–20 dB under VO, ducked further while you speak (sidechain, ratio 4:1) |
+| Sound effects | Whoosh into the "how it works" beat and on the face-to-card cut; soft click when a zoom lands on the key number | −6 dB, short (≤ 0.7 s) |
+| Master | Final loudness | −14 LUFS integrated, true peak −1.5 dBTP |
+
+**Soundtrack licence:** the bed in Video 1B is a **synthesized placeholder**. Before publishing, swap it for
+a track you are licensed to use (for example the YouTube Audio Library, whose licence terms are shown per
+track, or a paid library such as Epidemic Sound or Artlist) and record the licence in the project README.
+
+# 10. Voice-over
+
+- Record each beat 2–3 times; leave 2 s of silence before each take; say "take two" between takes (it makes
+  cutting fast).
+- Target pace: 2.3–2.6 words per second. Above 3 words a second, speech recognition and viewers both lose
+  words (Video 1B, beat 2, first take).
+- Say the money words clearly: *fuel* and *freight* were misheard in Video 1B.
+- Record all beats in one session at one mic distance. Video 1B had a 6–8 dB jump between sessions.
+
+# 11. Story structure (hero's journey sell cut)
+
+| Beat | Length | Picture | Grade |
+| --- | --- | --- | --- |
+| 1 Ordinary world | 12 s | Real desk → product scroll | Cool |
+| 2 The call | 9–10 s | Key chart, zoom to the pain | Cool |
+| 3 Refusal | 12–14 s | Messy spreadsheet scroll | Cool, vignette |
+| 4 Meeting the guide | 11–12 s | Face hold + lower third → proof card | Dip in, warm |
+| 5 Threshold | 11 s | How-it-works diagram → automation proof | Warm |
+| 6 Trials and reward | 14–15 s | Tiles → zoom to range → model scores | Warm |
+| 7 Return with the elixir | 12–13 s | Secondary charts → calm desk | Warm |
+| 8 Call to action | 13–14 s | Product top → end card with face | Warm |
+
+# 12. Before publishing: checklist
+
+1. Every spoken claim matches what the product does (Video 1B: "official government data" is only partly
+   true, because truck tonnage is from the American Trucking Associations; "while you sleep" is false for US
+   viewers, because the refresh runs at 9 am US Eastern).
+2. Captions typed from the script; spelling checked.
+3. Someone has watched the full export with sound, once on a phone, muted.
+4. Soundtrack licence recorded.
+5. Personal footage and VO stay out of public repositories (see section 13).
+
+# 13. Files and pipeline
+
+| What | Where |
+| --- | --- |
+| Rules (this guide) | `docs/VIDEO-STYLE-GUIDE.md` → PDF via `docs/build-style-guide-pdf.sh` |
+| Brand graphics (HTML → PNG) | `projects/<video>/work/gfx/` |
+| Product footage rendered from repos | `projects/<video>/stock/`, `projects/<video>/clips/` |
+| Picture build | `projects/<video>/work/build.py` |
+| Captions, sound, mix, export | `projects/<video>/work/finish.py` |
+| VO, phone footage, exports | **Not in git** (public repo). Keep in Google Drive or locally. |
+
+**CapCut:** the same rules apply by hand. Make a CapCut text template for the caption style (Inter Bold 56,
+Cream on Espresso box) and the statement style, save the Brown palette as custom colours, and import the
+rendered clips and the PNG graphics as media.
+
+# Changelog
+
+- **1.0, 14 Dec 2026:** first version, written during the Video 1B rough cut. Caption style changed from
+  outline to a solid box after outline captions were hard to read on cream cards.

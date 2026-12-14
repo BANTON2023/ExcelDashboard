@@ -1,0 +1,3 @@
+:root{--espresso:#2B1D14;--walnut:#5A3A26;--maroon:#6E2A2A;--caramel:#D69A4E;--cream:#F4ECE1;--sand:#E6D8C3}
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,sans-serif;width:1920px;height:1080px;overflow:hidden}

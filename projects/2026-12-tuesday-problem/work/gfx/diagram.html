@@ -1,0 +1,17 @@
+<html><head><link rel=stylesheet href=brand.css><style>
+body{background:var(--cream);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:70px}
+h1{font-family:'Inter Display';font-weight:800;font-size:64px;color:var(--espresso)}
+.row{display:flex;align-items:stretch;gap:28px}.arrow{align-self:center}
+.box{background:#fff;border-radius:22px;padding:34px 34px;width:300px;min-height:200px;box-shadow:0 18px 40px rgba(43,29,20,.18);border-top:10px solid var(--walnut)}
+.box b{display:block;font-size:30px;color:var(--espresso);margin-bottom:12px}
+.box span{font-size:24px;color:var(--walnut);line-height:1.35}
+.arrow{font-size:56px;color:var(--caramel);font-weight:800}
+.hl{border-top-color:var(--caramel)}
+</style></head><body>
+<h1>How it works</h1>
+<div class=row>
+<div class=box><b>Public data</b><span>EIA diesel prices<br>FRED freight indexes</span></div><div class=arrow>→</div>
+<div class=box><b>Weekly refresh</b><span>Runs on its own every Tuesday</span></div><div class=arrow>→</div>
+<div class=box><b>Tests 4 models</b><span>Keeps the one with the smallest past miss</span></div><div class=arrow>→</div>
+<div class="box hl"><b>6-month outlook</b><span>Forecast plus an honest range, on the dashboard</span></div>
+</div></body></html>

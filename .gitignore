@@ -6,3 +6,9 @@ aip-*/
 .claude/skills/
 agent/
 skills-lock.json
+
+# Video work: personal footage, VO and renders stay out of this public repo
+projects/*/work/vo/
+projects/*/work/audio/
+projects/*/work/seg/
+projects/*/export/

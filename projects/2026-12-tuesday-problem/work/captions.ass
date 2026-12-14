@@ -1,0 +1,75 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 0
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Cap,Inter,56,&H00E1ECF4,&H00E1ECF4,&H00141D2B,&H00141D2B,-1,0,0,0,100,100,0,0,3,14,0,2,120,120,70,1
+Style: Txt,Inter Display,58,&H00E1ECF4,&H00E1ECF4,&H00263A5A,&H00263A5A,-1,0,0,0,100,100,0,0,3,18,0,7,110,110,96,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 1,0:00:01.13,0:00:02.55,Cap,,0,0,0,,{\fad(60,60)}If you run trucks,
+Dialogue: 1,0:00:02.90,0:00:03.88,Cap,,0,0,0,,{\fad(60,60)}you know the feeling.
+Dialogue: 1,0:00:03.88,0:00:05.77,Cap,,0,0,0,,{\fad(60,60)}Monday morning,
+Dialogue: 1,0:00:05.77,0:00:07.23,Cap,,0,0,0,,{\fad(60,60)}you're quoting jobs
+Dialogue: 1,0:00:07.23,0:00:08.85,Cap,,0,0,0,,{\fad(60,60)}for next month…
+Dialogue: 1,0:00:09.06,0:00:09.90,Cap,,0,0,0,,{\fad(60,60)}and you're guessing
+Dialogue: 1,0:00:09.90,0:00:11.35,Cap,,0,0,0,,{\fad(60,60)}what {\c&H004E9AD6&}fuel{\c&H00E1ECF4&} will cost.
+Dialogue: 1,0:00:12.89,0:00:14.20,Cap,,0,0,0,,{\fad(60,60)}Guess low,
+Dialogue: 1,0:00:14.20,0:00:16.65,Cap,,0,0,0,,{\fad(60,60)}and the job eats your {\c&H004E9AD6&}margin{\c&H00E1ECF4&}.
+Dialogue: 1,0:00:16.84,0:00:18.15,Cap,,0,0,0,,{\fad(60,60)}Guess high,
+Dialogue: 1,0:00:18.23,0:00:19.33,Cap,,0,0,0,,{\fad(60,60)}and the customer goes
+Dialogue: 1,0:00:19.33,0:00:20.77,Cap,,0,0,0,,{\fad(60,60)}to someone {\c&H004E9AD6&}cheaper{\c&H00E1ECF4&}.
+Dialogue: 1,0:00:22.35,0:00:24.16,Cap,,0,0,0,,{\fad(60,60)}So most of us
+Dialogue: 1,0:00:24.16,0:00:26.55,Cap,,0,0,0,,{\fad(60,60)}fall back on {\c&H004E9AD6&}gut feel{\c&H00E1ECF4&},
+Dialogue: 1,0:00:27.06,0:00:29.05,Cap,,0,0,0,,{\fad(60,60)}an old spreadsheet,
+Dialogue: 1,0:00:29.27,0:00:30.61,Cap,,0,0,0,,{\fad(60,60)}and whatever the news
+Dialogue: 1,0:00:30.61,0:00:32.15,Cap,,0,0,0,,{\fad(60,60)}said this week.
+Dialogue: 1,0:00:32.24,0:00:33.92,Cap,,0,0,0,,{\fad(60,60)}It works…
+Dialogue: 1,0:00:33.92,0:00:35.29,Cap,,0,0,0,,{\fad(60,60)}until it {\c&H004E9AD6&}doesn't{\c&H00E1ECF4&}.
+Dialogue: 1,0:00:38.39,0:00:39.25,Cap,,0,0,0,,{\fad(60,60)}I'm {\c&H004E9AD6&}Austin{\c&H00E1ECF4&}.
+Dialogue: 1,0:00:39.25,0:00:40.20,Cap,,0,0,0,,{\fad(60,60)}I built tools
+Dialogue: 1,0:00:40.20,0:00:42.21,Cap,,0,0,0,,{\fad(60,60)}that take that guesswork
+Dialogue: 1,0:00:42.21,0:00:43.75,Cap,,0,0,0,,{\fad(60,60)}off your desk.
+Dialogue: 1,0:00:43.76,0:00:44.30,Cap,,0,0,0,,{\fad(60,60)}So I built one
+Dialogue: 1,0:00:44.30,0:00:46.57,Cap,,0,0,0,,{\fad(60,60)}for this exact {\c&H004E9AD6&}problem{\c&H00E1ECF4&}.
+Dialogue: 1,0:00:47.96,0:00:49.03,Cap,,0,0,0,,{\fad(60,60)}It pulls official
+Dialogue: 1,0:00:49.03,0:00:50.08,Cap,,0,0,0,,{\fad(60,60)}government data
+Dialogue: 1,0:00:50.08,0:00:52.65,Cap,,0,0,0,,{\fad(60,60)}on its own, {\c&H004E9AD6&}every week{\c&H00E1ECF4&}.
+Dialogue: 1,0:00:52.73,0:00:55.25,Cap,,0,0,0,,{\fad(60,60)}No copying, no pasting.
+Dialogue: 1,0:00:55.27,0:00:56.45,Cap,,0,0,0,,{\fad(60,60)}While you sleep,
+Dialogue: 1,0:00:56.48,0:00:57.73,Cap,,0,0,0,,{\fad(60,60)}it's {\c&H004E9AD6&}already done{\c&H00E1ECF4&}.
+Dialogue: 1,0:00:58.91,0:01:00.47,Cap,,0,0,0,,{\fad(60,60)}Instead of looking back,
+Dialogue: 1,0:01:00.47,0:01:02.10,Cap,,0,0,0,,{\fad(60,60)}you see {\c&H004E9AD6&}what's coming{\c&H00E1ECF4&}:
+Dialogue: 1,0:01:02.10,0:01:03.16,Cap,,0,0,0,,{\fad(60,60)}where fuel is heading
+Dialogue: 1,0:01:03.16,0:01:04.89,Cap,,0,0,0,,{\fad(60,60)}over the next {\c&H004E9AD6&}six months{\c&H00E1ECF4&},
+Dialogue: 1,0:01:04.89,0:01:05.77,Cap,,0,0,0,,{\fad(60,60)}and how sure
+Dialogue: 1,0:01:05.77,0:01:07.37,Cap,,0,0,0,,{\fad(60,60)}the {\c&H004E9AD6&}forecast{\c&H00E1ECF4&} is.
+Dialogue: 1,0:01:07.37,0:01:08.11,Cap,,0,0,0,,{\fad(60,60)}It even checks
+Dialogue: 1,0:01:08.11,0:01:10.04,Cap,,0,0,0,,{\fad(60,60)}its own past predictions,
+Dialogue: 1,0:01:10.04,0:01:10.62,Cap,,0,0,0,,{\fad(60,60)}so you know
+Dialogue: 1,0:01:10.62,0:01:11.89,Cap,,0,0,0,,{\fad(60,60)}when to {\c&H004E9AD6&}trust{\c&H00E1ECF4&} it.
+Dialogue: 1,0:01:13.57,0:01:15.95,Cap,,0,0,0,,{\fad(60,60)}Now Monday looks different.
+Dialogue: 1,0:01:16.01,0:01:18.21,Cap,,0,0,0,,{\fad(60,60)}You quote with {\c&H004E9AD6&}confidence{\c&H00E1ECF4&},
+Dialogue: 1,0:01:18.21,0:01:20.15,Cap,,0,0,0,,{\fad(60,60)}plan fuel ahead,
+Dialogue: 1,0:01:20.30,0:01:21.47,Cap,,0,0,0,,{\fad(60,60)}and walk into
+Dialogue: 1,0:01:21.52,0:01:22.98,Cap,,0,0,0,,{\fad(60,60)}every customer call
+Dialogue: 1,0:01:22.98,0:01:24.57,Cap,,0,0,0,,{\fad(60,60)}knowing {\c&H004E9AD6&}your numbers{\c&H00E1ECF4&}.
+Dialogue: 1,0:01:25.91,0:01:28.35,Cap,,0,0,0,,{\fad(60,60)}This one's built for {\c&H004E9AD6&}freight{\c&H00E1ECF4&}.
+Dialogue: 1,0:01:28.40,0:01:28.96,Cap,,0,0,0,,{\fad(60,60)}Yours could track
+Dialogue: 1,0:01:28.96,0:01:30.49,Cap,,0,0,0,,{\fad(60,60)}your costs, your routes,
+Dialogue: 1,0:01:30.49,0:01:31.92,Cap,,0,0,0,,{\fad(60,60)}your customers.
+Dialogue: 1,0:01:31.92,0:01:32.98,Cap,,0,0,0,,{\fad(60,60)}If your business runs
+Dialogue: 1,0:01:32.98,0:01:35.24,Cap,,0,0,0,,{\fad(60,60)}on numbers you can't see coming,
+Dialogue: 1,0:01:35.24,0:01:36.12,Cap,,0,0,0,,{\fad(60,60)}send me a {\c&H004E9AD6&}message{\c&H00E1ECF4&}.
+Dialogue: 1,0:01:36.12,0:01:37.59,Cap,,0,0,0,,{\fad(60,60)}Let's {\c&H004E9AD6&}build yours{\c&H00E1ECF4&}.
+Dialogue: 2,0:00:00.60,0:00:05.00,Txt,,0,0,0,,{\fad(220,220)\move(70,96,110,96,0,280)}Every Monday, the same question.
+Dialogue: 2,0:00:16.30,0:00:21.00,Txt,,0,0,0,,{\fad(220,220)\move(70,96,110,96,0,280)}Guess wrong, and the margin's gone.
+Dialogue: 2,0:00:22.50,0:00:28.50,Txt,,0,0,0,,{\fad(220,220)\move(70,96,110,96,0,280)}Gut feel. Old spreadsheets. Headlines.
+Dialogue: 2,0:00:47.50,0:00:52.00,Txt,,0,0,0,,{\fad(220,220)\move(70,96,110,96,0,280)}Updates itself every week.
+Dialogue: 2,0:00:58.40,0:01:02.30,Txt,,0,0,0,,{\fad(220,220)\move(70,96,110,96,0,280)}See what's coming, not just what happened.
+Dialogue: 2,0:01:03.00,0:01:07.30,Txt,,0,0,0,,{\fad(220,220)\move(70,96,110,96,0,280)}Honest about how sure it is.
+Dialogue: 2,0:01:15.00,0:01:19.80,Txt,,0,0,0,,{\fad(220,220)\move(70,96,110,96,0,280)}Quote with confidence.

@@ -1,0 +1,13 @@
+@page{size:A4;margin:18mm 16mm}
+body{font-family:Inter,sans-serif;color:#2B1D14;font-size:10.5pt;line-height:1.45}
+header{background:#2B1D14;color:#F4ECE1;padding:22px 26px;border-radius:10px;margin-bottom:18px;border-left:10px solid #D69A4E}
+h1.title{font-family:'Inter Display';font-weight:800;font-size:24pt;margin:0}
+p.subtitle{color:#E6D8C3;margin:6px 0 0}
+h1{font-family:'Inter Display';font-weight:800;font-size:15pt;color:#5A3A26;border-bottom:3px solid #D69A4E;padding-bottom:4px;margin-top:22px;page-break-after:avoid}
+table{border-collapse:collapse;width:100%;margin:8px 0;page-break-inside:avoid;font-size:9.5pt}
+th{background:#5A3A26;color:#F4ECE1;text-align:left;padding:5px 8px}
+td{border-bottom:1px solid #E6D8C3;padding:5px 8px;vertical-align:top}
+tr:nth-child(even) td{background:#F8F2EA}
+code{background:#F4ECE1;padding:1px 4px;border-radius:3px;font-size:9pt}
+strong{color:#2B1D14}
+header h1.title{color:#F4ECE1;border:none;padding:0;margin:0}
