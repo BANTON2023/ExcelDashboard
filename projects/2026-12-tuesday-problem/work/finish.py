@@ -98,6 +98,19 @@ lvl = np.interp(t, [0, 3, B4 - .5, B4 + 1, B7 - .5, B7 + 1.5, B8, TOTAL - 3, TOT
 arp_lvl = np.interp(t, [0, B4 - .1, B4 + 1, B7 - .5, B7 + 1.5, TOTAL - 3, TOTAL], [0, 0, .35, .35, .5, .4, 0])
 write_wav(f"{AUD}/music_raw.wav", 0.5 * (pad * lvl + arp * arp_lvl))
 
+# ---------- v4: licensed soundtrack replaces the synth bed ----------
+# "Dieu N'est Pas Numérique (Violin Ambient Duet Mix)" by Adele Vivari, CC BY 3.0,
+# https://www.jamendo.com/track/2323647 (licence in the file's ID3 tags). Credit required in the post.
+TRACK = f"{HERE}/music/j2323647.mp3"
+if os.path.exists(TRACK):
+    B4 = BEAT_START[3]; XF = 1.5
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", TRACK, "-i", TRACK, "-filter_complex",
+        f"[0]atrim=0:{B4 + XF},asetpts=PTS-STARTPTS[a];"                       # quiet opening under beats 1-3
+        f"[1]atrim=120:{120 + TOTAL - B4 + XF},asetpts=PTS-STARTPTS[b];"      # fuller section from the guide's entrance
+        f"[a][b]acrossfade=d={XF}:c1=tri:c2=tri,afade=t=in:d=1.5,afade=t=out:st={TOTAL - 3}:d=3,"
+        "loudnorm=I=-19.5:TP=-3:LRA=8,aresample=48000,aformat=channel_layouts=stereo",
+        "-t", str(TOTAL), f"{AUD}/music_raw.wav"], check=True)
+
 # ---------- sound effects ----------
 def whoosh(d=0.7):
     n = int(d * SR); x = np.random.default_rng(1).standard_normal(n)
@@ -136,9 +149,9 @@ subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"{SEG}/picture.mp4", "-loo
                 f"[1]format=rgba,fade=in:st={B4 + .4}:d=0.3:alpha=1,fade=out:st={B4 + 5.6}:d=0.3:alpha=1[lt];"
                 f"[0][lt]overlay=0:0:enable='between(t,{B4 + .4},{B4 + 6})':shortest=1,ass={HERE}/captions.ass[v]",
                 "-map", "[v]", "-map", "2:a", "-t", str(TOTAL), "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p",
-                "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", f"{OUT}/tuesday-problem_roughcut_v3_16x9.mp4"], check=True)
+                "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", f"{OUT}/tuesday-problem_roughcut_v4_16x9.mp4"], check=True)
 # small preview for Drive / phone review (< 7 MB)
-MASTER = f"{OUT}/tuesday-problem_roughcut_v3_16x9.mp4"; PREV = f"{OUT}/tuesday-problem_roughcut_v3_preview_720p.mp4"
+MASTER = f"{OUT}/tuesday-problem_roughcut_v4_16x9.mp4"; PREV = f"{OUT}/tuesday-problem_roughcut_v4_preview_720p.mp4"
 for ps in (1, 2):
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", MASTER, "-vf", "scale=1280:720", "-c:v", "libx264", "-b:v", "430k",
                     "-preset", "slow", "-pass", str(ps), "-passlogfile", f"{AUD}/x264", *(["-an", "-f", "null", "/dev/null"] if ps == 1 else

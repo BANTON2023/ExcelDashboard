@@ -1,6 +1,6 @@
 ---
 title: "Video Style Guide: logistics data videos"
-subtitle: "The editing structure every video follows. Version 1.2, 14 Dec 2026"
+subtitle: "The editing structure every video follows. Version 1.3, 14 Dec 2026"
 ---
 
 # How to use this guide
@@ -122,7 +122,13 @@ Inter is free (SIL Open Font License, from Google Fonts). If CapCut does not lis
 
 **Soundtrack source:** search Freesound (API key saved on the cloud environment) and Openverse with the licence
 filter "commercial use + modification" (CC0 or CC BY). Record the track, author, licence and link in the project README;
-CC BY needs a credit line in the post. The bed in Video 1B v1–v2 is still a **synthesized placeholder**. Before publishing, swap it for
+CC BY needs a credit line in the post. Video 1B v4 uses a CC BY 3.0 track from Jamendo (credit in the project README).
+Openverse's anonymous limit is about 2 searches an hour from this environment, so batch the searches. Prefer CC BY
+or CC0; avoid CC BY-SA (share-alike would apply to the whole video) and anything marked NC for client work.
+**Music edit:** quiet section under the problem beats, then a 1.5 s crossfade into a fuller section at the
+guide's entrance; 1.5 s fade-in, 3 s fade-out; bed normalised to −19.5 LUFS, then −17 dB, then ducked.
+**Freesound key:** a network secret on host `freesound.org`, header `Authorization`, prefix `Token`, value = the
+"Client secret/Api key" (not the Client id). It still failed to authenticate on 14 Dec 2026; recheck before relying on it. Before publishing, swap it for
 a track you are licensed to use (for example the YouTube Audio Library, whose licence terms are shown per
 track, or a paid library such as Epidemic Sound or Artlist) and record the licence in the project README.
 
@@ -175,6 +181,9 @@ Cream on Espresso box) and the statement style, save the Brown palette as custom
 rendered clips and the PNG graphics as media.
 
 # Changelog
+
+- **1.3, 14 Dec 2026:** licensed soundtrack (CC BY) replaces the synth placeholder; music-sourcing rules,
+  music-edit recipe and Freesound key setup recorded.
 
 - **1.2, 14 Dec 2026:** screen-recording privacy scan and input-trim rule added; Power BI recording (S11)
   used in beats 5–7 of Video 1B v3.

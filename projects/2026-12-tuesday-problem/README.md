@@ -31,3 +31,14 @@ The numbers on screen are frozen at that date; re-render if the dashboard refres
 | C02-tiles-pushin | 6 s | 6 |
 | C06-model-scores-pushin | 5 s | 6 ("checks its own past predictions") |
 | C03 / C04 / C05 chart push-ins | 5–6 s | 7 (return with the elixir) |
+
+## Music credit (required: CC BY 3.0)
+
+From rough cut v4 the soundtrack is **"Dieu N'est Pas Numérique (Violin Ambient Duet Mix)" by Adele Vivari**,
+licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), from
+[Jamendo](https://www.jamendo.com/track/2323647), found through [Openverse](https://openverse.org).
+Edited: excerpted (0:00–0:33 and 2:00–2:59), crossfaded and level-adjusted.
+
+Put this line in every post that uses the video:
+
+> Music: "Dieu N'est Pas Numérique (Violin Ambient Duet Mix)" by Adele Vivari (CC BY 3.0), jamendo.com/track/2323647, edited.
