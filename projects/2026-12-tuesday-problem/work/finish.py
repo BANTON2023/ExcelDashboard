@@ -10,12 +10,15 @@ B_CLIP = f"{UP}/1d59fa2c-IMG_7965.mp4"
 SEG, VO, GFX, AUD = f"{HERE}/seg", f"{HERE}/vo", f"{HERE}/gfx", f"{HERE}/audio"
 OUT = f"{HERE}/../export"
 os.makedirs(AUD, exist_ok=True); os.makedirs(OUT, exist_ok=True)
-SR = 48000; TOTAL = 99.0
+SR = 48000
+TEMPO = 1.08                                   # v2: VO sped up 8 %, pitch kept (atempo)
+BEAT_DUR = [10.5, 8.0, 12.8, 10.4, 10.0, 12.8, 11.3, 12.8]
+TOTAL = round(sum(BEAT_DUR), 2)
 
-BEAT_START = [0, 12, 21.5, 35.5, 47, 58, 72.5, 85]
-VO_OFFSET = [1.0, 0.8, 0.6, 2.8, 0.9, 0.8, 0.9, 0.8]
+BEAT_START = [round(sum(BEAT_DUR[:i]), 2) for i in range(8)]
+VO_OFFSET = [0.6, 0.4, 0.4, 2.4, 0.5, 0.4, 0.5, 0.4]
 def g(beat, t):  # beat-local VO time -> global time
-    return BEAT_START[beat - 1] + VO_OFFSET[beat - 1] + t
+    return BEAT_START[beat - 1] + VO_OFFSET[beat - 1] + t / TEMPO
 
 # ---------- captions: phrase chunks with times from script-aligned word timings ----------
 CAPS = {
@@ -38,14 +41,15 @@ CAPS = {
      ("your customers.", 4.69, 5.9), ("If your business runs", 6.12, 7.18), ("on numbers you can't see coming,", 7.18, 9.2),
      ("send me a *message*.", 9.44, 10.32), ("Let's *build yours*.", 10.32, 11.44)],
 }
+B = lambda n, t: BEAT_START[n - 1] + t                # beat-local picture time -> global
 TXT = [  # (global start, end, text): the script's TXT track
- (0.6, 5.0, "Every Monday, the same question."),
- (12 + 4.3, 12 + 9.0, "Guess wrong, and the margin's gone."),
- (21.5 + 1.0, 21.5 + 7.0, "Gut feel. Old spreadsheets. Headlines."),
- (47 + 0.5, 47 + 5.0, "Updates itself every week."),
- (58 + 0.4, 58 + 4.3, "See what's coming, not just what happened."),
- (58 + 5.0, 58 + 9.3, "Honest about how sure it is."),
- (72.5 + 2.5, 72.5 + 7.3, "Quote with confidence."),
+ (B(1, 0.5), B(1, 4.4), "Every Monday, the same question."),
+ (B(2, 3.6), B(2, 7.7), "Guess wrong, and the margin's gone."),
+ (B(3, 0.9), B(3, 6.4), "Gut feel. Old spreadsheets. Headlines."),
+ (B(5, 0.4), B(5, 4.6), "Updates itself every week."),
+ (B(6, 0.3), B(6, 3.8), "See what's coming, not just what happened."),
+ (B(6, 4.3), B(6, 8.4), "Honest about how sure it is."),
+ (B(7, 2.2), B(7, 6.5), "Quote with confidence."),
 ]
 def ts(t):
     h, r = divmod(t, 3600); m, s = divmod(r, 60)
@@ -84,13 +88,14 @@ for k in range(int(TOTAL // 4) + 2):                      # one chord every 4 s,
             pad[m] += env * (np.sin(2 * np.pi * (f + det) * t[m]) + 0.25 * np.sin(2 * np.pi * 2 * (f + det) * t[m]))
 pad /= np.abs(pad).max()
 arp = np.zeros_like(t); step = 60 / 92 / 2                 # eighth notes at 92 bpm, from beat 4
-for n in range(int((TOTAL - 35.5) / step)):
-    t0 = 35.5 + n * step; chord = CH[int(t0 // 4) % 4]; f = chord[n % 4] * 2
+B4, B7, B8 = BEAT_START[3], BEAT_START[6], BEAT_START[7]
+for n in range(int((TOTAL - B4) / step)):
+    t0 = B4 + n * step; chord = CH[int(t0 // 4) % 4]; f = chord[n % 4] * 2
     m = (t >= t0) & (t < t0 + 0.6); tt = t[m] - t0
     arp[m] += np.exp(-tt * 7) * np.sin(2 * np.pi * f * tt) * (0.6 + 0.4 * np.exp(-tt * 30))
 arp /= np.abs(arp).max()
-lvl = np.interp(t, [0, 3, 35, 36.5, 72, 74, 84.5, 96, 99], [0, .45, .45, .7, .7, 1, 1, .8, 0])
-arp_lvl = np.interp(t, [0, 35.4, 36.5, 72, 74, 96, 99], [0, 0, .35, .35, .5, .4, 0])
+lvl = np.interp(t, [0, 3, B4 - .5, B4 + 1, B7 - .5, B7 + 1.5, B8, TOTAL - 3, TOTAL], [0, .45, .45, .7, .7, 1, 1, .8, 0])
+arp_lvl = np.interp(t, [0, B4 - .1, B4 + 1, B7 - .5, B7 + 1.5, TOTAL - 3, TOTAL], [0, 0, .35, .35, .5, .4, 0])
 write_wav(f"{AUD}/music_raw.wav", 0.5 * (pad * lvl + arp * arp_lvl))
 
 # ---------- sound effects ----------
@@ -105,31 +110,37 @@ def click():
     n = int(0.06 * SR); tt = np.arange(n) / SR
     return np.exp(-tt * 120) * np.sin(2 * np.pi * 2400 * tt)
 sfx = np.zeros_like(t)
-for at, x, v in [(35.5 + 3.0 - 0.35, whoosh(), .5), (47 - 0.4, whoosh(), .6), (58 + 4.5 + 1.1, click(), .5)]:
+for at, x, v in [(B4 + 2.6 - 0.35, whoosh(), .5), (BEAT_START[4] - 0.4, whoosh(), .6), (BEAT_START[5] + 4.0 + 1.0, click(), .5)]:
     i = int(at * SR); sfx[i:i + len(x)] += v * x[:len(sfx) - i]
 write_wav(f"{AUD}/sfx.wav", sfx)
 
 # ---------- mix ----------
 vo_in = []; flt = []
 for b in range(1, 9):
-    vo_in += ["-i", f"{VO}/n{b}.wav"]
+    vo_in += ["-i", f"{VO}/n{b}.wav"]  # sped up in the filter below
     ms = int(g(b, 0) * 1000)
-    flt.append(f"[{b - 1}]aformat=channel_layouts=stereo,adelay={ms}|{ms}[v{b}]")
-flt.append("".join(f"[v{b}]" for b in range(1, 9)) + "amix=inputs=8:normalize=0,apad=whole_dur=99[vo]")
+    flt.append(f"[{b - 1}]atempo={TEMPO},aformat=channel_layouts=stereo,adelay={ms}|{ms}[v{b}]")
+flt.append("".join(f"[v{b}]" for b in range(1, 9)) + f"amix=inputs=8:normalize=0,apad=whole_dur={TOTAL}[vo]")
 flt.append("[vo]asplit[vo1][vokey]")
-flt.append("[8]atrim=0:35.5,afade=t=out:st=33.5:d=2,volume=9dB,aformat=channel_layouts=stereo,apad=whole_dur=99[amb]")
+flt.append(f"[8]atrim=0:{B4},afade=t=out:st={B4 - 2}:d=2,volume=9dB,aformat=channel_layouts=stereo,apad=whole_dur={TOTAL}[amb]")
 flt.append("[9]aecho=0.8:0.7:60|120:0.3|0.2,lowpass=f=5000,volume=-17dB[mus0]")
 flt.append("[mus0][vokey]sidechaincompress=threshold=0.04:ratio=4:attack=40:release=500[mus]")
 flt.append("[10]volume=-6dB[fx]")
 flt.append("[vo1][amb][mus][fx]amix=inputs=4:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=9,aresample=48000[mix]")
 subprocess.run(["ffmpeg", "-v", "error", "-y", *vo_in, "-i", B_CLIP, "-i", f"{AUD}/music_raw.wav", "-i", f"{AUD}/sfx.wav",
-                "-filter_complex", ";".join(flt), "-map", "[mix]", "-t", "99", f"{AUD}/mix.wav"], check=True)
+                "-filter_complex", ";".join(flt), "-map", "[mix]", "-t", str(TOTAL), f"{AUD}/mix.wav"], check=True)
 
 # ---------- picture + lower third + captions + mix ----------
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"{SEG}/picture.mp4", "-loop", "1", "-framerate", "30", "-i", f"{GFX}/lowerthird.png",
                 "-i", f"{AUD}/mix.wav", "-filter_complex",
-                "[1]format=rgba,fade=in:st=35.9:d=0.3:alpha=1,fade=out:st=41.3:d=0.3:alpha=1[lt];"
-                f"[0][lt]overlay=0:0:enable='between(t,35.9,41.7)':shortest=1,ass={HERE}/captions.ass[v]",
-                "-map", "[v]", "-map", "2:a", "-t", "99", "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p",
-                "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", f"{OUT}/tuesday-problem_roughcut_v1_16x9.mp4"], check=True)
-print("done")
+                f"[1]format=rgba,fade=in:st={B4 + .4}:d=0.3:alpha=1,fade=out:st={B4 + 5.6}:d=0.3:alpha=1[lt];"
+                f"[0][lt]overlay=0:0:enable='between(t,{B4 + .4},{B4 + 6})':shortest=1,ass={HERE}/captions.ass[v]",
+                "-map", "[v]", "-map", "2:a", "-t", str(TOTAL), "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p",
+                "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", f"{OUT}/tuesday-problem_roughcut_v2_16x9.mp4"], check=True)
+# small preview for Drive / phone review (< 7 MB)
+MASTER = f"{OUT}/tuesday-problem_roughcut_v2_16x9.mp4"; PREV = f"{OUT}/tuesday-problem_roughcut_v2_preview_720p.mp4"
+for ps in (1, 2):
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", MASTER, "-vf", "scale=1280:720", "-c:v", "libx264", "-b:v", "430k",
+                    "-preset", "slow", "-pass", str(ps), "-passlogfile", f"{AUD}/x264", *(["-an", "-f", "null", "/dev/null"] if ps == 1 else
+                    ["-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", PREV])], check=True)
+print("done", TOTAL)

@@ -1,6 +1,6 @@
 ---
 title: "Video Style Guide: logistics data videos"
-subtitle: "The editing structure every video follows. Version 1.0, 14 Dec 2026"
+subtitle: "The editing structure every video follows. Version 1.1, 14 Dec 2026"
 ---
 
 # How to use this guide
@@ -75,6 +75,8 @@ Inter is free (SIL Open Font License, from Google Fonts). If CapCut does not lis
 | Format | Master in 16:9, 1920×1080, 30 fps. Cut 9:16 (1080×1920) from the same timeline. |
 | Length | 90–100 s for story ads; 30–45 s for cut-downs. |
 | A-roll (narrator) | Phone, eye level, window light on the face. 9:16 footage sits centred in 16:9 on a blurred, walnut-tinted copy of itself. |
+| Camera movement | Tripod or a propped phone for every shot. Handheld talking heads get stabilised (two-pass vidstab, smoothing 30, zoom 4 %). Target: jitter under 2 px a frame at 720p. |
+| Exposure | Expose for the face, not the wall. If the background is near clipping, pull highlights (curve 1.0 → 0.93) and lift shadows (0.25 → 0.30). |
 | Lip sync | Never lay VO over a face that is talking. Use silent "look to camera" holds (2–3 s) before the VO starts, or put the face in a frame on the end card. |
 | Personal footage | Max about 10 s per source clip per video (agreed in Video 1B). |
 | Colour grade | Problem beats (before the guide appears): cooler, saturation 0.72. Solution beats: warm, saturation 1.05. The shift sells the change without words. |
@@ -113,7 +115,9 @@ Inter is free (SIL Open Font License, from Google Fonts). If CapCut does not lis
 | Sound effects | Whoosh into the "how it works" beat and on the face-to-card cut; soft click when a zoom lands on the key number | −6 dB, short (≤ 0.7 s) |
 | Master | Final loudness | −14 LUFS integrated, true peak −1.5 dBTP |
 
-**Soundtrack licence:** the bed in Video 1B is a **synthesized placeholder**. Before publishing, swap it for
+**Soundtrack source:** search Freesound (API key saved on the cloud environment) and Openverse with the licence
+filter "commercial use + modification" (CC0 or CC BY). Record the track, author, licence and link in the project README;
+CC BY needs a credit line in the post. The bed in Video 1B v1–v2 is still a **synthesized placeholder**. Before publishing, swap it for
 a track you are licensed to use (for example the YouTube Audio Library, whose licence terms are shown per
 track, or a paid library such as Epidemic Sound or Artlist) and record the licence in the project README.
 
@@ -121,7 +125,9 @@ track, or a paid library such as Epidemic Sound or Artlist) and record the licen
 
 - Record each beat 2–3 times; leave 2 s of silence before each take; say "take two" between takes (it makes
   cutting fast).
-- Target pace: 2.3–2.6 words per second. Above 3 words a second, speech recognition and viewers both lose
+- Target pace: 2.3–2.6 words per second as recorded, then **sped up 1.08× in the edit** (pitch kept, ffmpeg
+  `atempo`), which lands at about 2.6–2.8 words a second. Don't go past 1.12×: it starts to sound rushed.
+  Captions are timed from the original word timings divided by the same factor. Above 3 words a second, speech recognition and viewers both lose
   words (Video 1B, beat 2, first take).
 - Say the money words clearly: *fuel* and *freight* were misheard in Video 1B.
 - Record all beats in one session at one mic distance. Video 1B had a 6–8 dB jump between sessions.
@@ -141,9 +147,7 @@ track, or a paid library such as Epidemic Sound or Artlist) and record the licen
 
 # 12. Before publishing: checklist
 
-1. Every spoken claim matches what the product does (Video 1B: "official government data" is only partly
-   true, because truck tonnage is from the American Trucking Associations; "while you sleep" is false for US
-   viewers, because the refresh runs at 9 am US Eastern).
+1. Spoken claims are accurate as the owner states them. Note any qualifiers in the post caption, not the VO.
 2. Captions typed from the script; spelling checked.
 3. Someone has watched the full export with sound, once on a phone, muted.
 4. Soundtrack licence recorded.
@@ -158,13 +162,18 @@ track, or a paid library such as Epidemic Sound or Artlist) and record the licen
 | Product footage rendered from repos | `projects/<video>/stock/`, `projects/<video>/clips/` |
 | Picture build | `projects/<video>/work/build.py` |
 | Captions, sound, mix, export | `projects/<video>/work/finish.py` |
-| VO, phone footage, exports | **Not in git** (public repo). Keep in Google Drive or locally. |
+| VO, phone footage, exports | **Not in git** (public repo). Private Google Drive folder per video. |
+| Review preview | 1280×720, 2-pass H.264 at 430 kb/s + AAC 96 kb/s, under 7 MB (the Drive connector limit) |
 
 **CapCut:** the same rules apply by hand. Make a CapCut text template for the caption style (Inter Bold 56,
 Cream on Espresso box) and the statement style, save the Brown palette as custom colours, and import the
 rendered clips and the PNG graphics as media.
 
 # Changelog
+
+- **1.1, 14 Dec 2026:** VO sped up 1.08× (Video 1B: 99 s → 88.6 s); talking-head stabilisation and
+  exposure rules added; claim check reduced to the owner's statement; licensed-music sourcing and the
+  review-preview spec added.
 
 - **1.0, 14 Dec 2026:** first version, written during the Video 1B rough cut. Caption style changed from
   outline to a solid box after outline captions were hard to read on cream cards.

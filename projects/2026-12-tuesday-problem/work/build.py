@@ -10,7 +10,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 UP = "/root/.claude/uploads/75be6593-20e3-5be7-aca7-273262afa00f"
 G = f"{HERE}/gfx"; S = f"{HERE}/../stock"; V = f"{HERE}/vo"; O = f"{HERE}/seg"
 os.makedirs(O, exist_ok=True)
-A_CLIP = glob.glob(f"{UP}/b42af768-*.mov")[0]          # talking head, 9:16
+A_RAW = glob.glob(f"{UP}/b42af768-*.mov")[0]           # talking head, 9:16, handheld
+A_CLIP = f"{O}/A_stab.mp4"                               # stabilised + exposure-corrected copy (v2)
 B_CLIP = f"{UP}/1d59fa2c-IMG_7965.mp4"                   # desk + laptop, 16:9
 CREAM = "0xF4ECE1"; ESP = "0x2B1D14"; WAL = "0x5A3A26"
 COOL = "eq=saturation=0.72:contrast=1.03,colorbalance=bs=0.06:bm=0.04:rs=-0.04"   # beats 1-3
@@ -68,40 +69,50 @@ def cat(parts, out, fade_in=0.0, fade_out=0.0, dur=None):
     if fade_out: vf.append(f"fade=out:st={dur-fade_out}:d={fade_out}:color={WAL}")
     run(["-f", "concat", "-safe", "0", "-i", lst, *(["-vf", ",".join(vf)] if vf else []), *ENC, out])
 
-# ---------- picture, beat by beat ----------
+# ---------- v2: stabilise and fix exposure of the talking head once ----------
+# Handheld drift measured at 47-72 px, wall highlights near clipping (YHIGH 232): see REVIEW.md.
+if not os.path.exists(A_CLIP):
+    trf = f"{O}/A.trf"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", A_RAW, "-vf", f"vidstabdetect=shakiness=5:accuracy=15:result={trf}", "-f", "null", "-"], check=True)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", A_RAW, "-vf",
+                    f"vidstabtransform=input={trf}:smoothing=30:zoom=4:optzoom=0,unsharp=5:5:0.6,"
+                    "curves=all='0/0 0.25/0.30 0.5/0.53 0.85/0.80 1/0.93',eq=saturation=1.12",
+                    "-c:v", "libx264", "-crf", "16", "-an", A_CLIP], check=True)
+
+# ---------- picture, beat by beat (v2 timings: VO at 1.08x, see finish.py BEAT_DUR) ----------
 T = f"{O}/tmp"; os.makedirs(T, exist_ok=True)
-# Beat 1 (12.0 s): desk, then dashboard scroll. Cool grade.
-phone16(B_CLIP, 0.3, 5.0, f"{T}/1a.mp4", COOL)
-scroll(f"{S}/dash-fullpage.png", 7.0, f"{T}/1b.mp4", COOL, frac=0.55)
+# Beat 1 (10.5 s): desk, then dashboard scroll. Cool grade.
+phone16(B_CLIP, 0.3, 4.5, f"{T}/1a.mp4", COOL)
+scroll(f"{S}/dash-fullpage.png", 6.0, f"{T}/1b.mp4", COOL, frac=0.5)
 cat([f"{T}/1a.mp4", f"{T}/1b.mp4"], f"{O}/b1.mp4")
-# Beat 2 (9.5 s): diesel chart pops, then zooms to where the guess lives.
-pop(f"{G}/f_diesel.png", 4.0, f"{T}/2a.mp4", COOL)
-zoom_to(f"{G}/f_diesel.png", 5.5, f"{T}/2b.mp4", 0.80, 0.50, 2.0, COOL)
+# Beat 2 (8.0 s): diesel chart pops, then zooms to where the guess lives.
+pop(f"{G}/f_diesel.png", 3.5, f"{T}/2a.mp4", COOL)
+zoom_to(f"{G}/f_diesel.png", 4.5, f"{T}/2b.mp4", 0.80, 0.50, 2.0, COOL)
 cat([f"{T}/2a.mp4", f"{T}/2b.mp4"], f"{O}/b2.mp4")
-# Beat 3 (14.0 s): the messy spreadsheet, scrolling. Dip to walnut at the end.
-scroll(f"{G}/sheet.png", 14.0, f"{T}/3a.mp4", COOL + ",vignette=PI/4", frac=0.5)
-cat([f"{T}/3a.mp4"], f"{O}/b3.mp4", fade_out=0.35, dur=14.0)
-# Beat 4 (11.5 s): talking head hold (3 s), then the refresh card. Warm from here on.
-head(0.0, 3.0, f"{T}/4a.mp4")
-pop(f"{G}/f_refresh.png", 8.5, f"{T}/4b.mp4")
+# Beat 3 (12.8 s): the messy spreadsheet, scrolling. Dip to walnut at the end.
+scroll(f"{G}/sheet.png", 12.8, f"{T}/3a.mp4", COOL + ",vignette=PI/4", frac=0.5)
+cat([f"{T}/3a.mp4"], f"{O}/b3.mp4", fade_out=0.35, dur=12.8)
+# Beat 4 (10.4 s): talking head hold (2.6 s), then the refresh card. Warm from here on.
+head(0.0, 2.6, f"{T}/4a.mp4")
+pop(f"{G}/f_refresh.png", 7.8, f"{T}/4b.mp4")
 cat([f"{T}/4a.mp4", f"{T}/4b.mp4"], f"{O}/b4.mp4", fade_in=0.35)
-# Beat 5 (11.0 s): how it works, then refresh history.
-pop(f"{G}/f_diagram.png", 5.5, f"{T}/5a.mp4")
-pop(f"{G}/f_history.png", 5.5, f"{T}/5b.mp4")
+# Beat 5 (10.0 s): how it works, then refresh history.
+pop(f"{G}/f_diagram.png", 5.0, f"{T}/5a.mp4")
+pop(f"{G}/f_history.png", 5.0, f"{T}/5b.mp4")
 cat([f"{T}/5a.mp4", f"{T}/5b.mp4"], f"{O}/b5.mp4")
-# Beat 6 (14.5 s): tiles, forecast range zoom, model scores.
-pop(f"{G}/f_tiles.png", 4.5, f"{T}/6a.mp4")
-zoom_to(f"{G}/f_diesel.png", 5.0, f"{T}/6b.mp4", 0.86, 0.48, 2.2)
-pop(f"{G}/f_scores.png", 5.0, f"{T}/6c.mp4")
+# Beat 6 (12.8 s): tiles, forecast range zoom, model scores.
+pop(f"{G}/f_tiles.png", 4.0, f"{T}/6a.mp4")
+zoom_to(f"{G}/f_diesel.png", 4.6, f"{T}/6b.mp4", 0.86, 0.48, 2.2)
+pop(f"{G}/f_scores.png", 4.2, f"{T}/6c.mp4")
 cat([f"{T}/6a.mp4", f"{T}/6b.mp4", f"{T}/6c.mp4"], f"{O}/b6.mp4")
-# Beat 7 (12.5 s): freight + tonnage charts, then the laptop at rest.
-pop(f"{G}/f_freight.png", 3.8, f"{T}/7a.mp4")
-pop(f"{G}/f_tonnage.png", 3.7, f"{T}/7b.mp4")
-phone16(B_CLIP, 57.5, 5.0, f"{T}/7c.mp4", WARM)
+# Beat 7 (11.3 s): freight + tonnage charts, then the laptop at rest.
+pop(f"{G}/f_freight.png", 3.4, f"{T}/7a.mp4")
+pop(f"{G}/f_tonnage.png", 3.3, f"{T}/7b.mp4")
+phone16(B_CLIP, 57.5, 4.6, f"{T}/7c.mp4", WARM)
 cat([f"{T}/7a.mp4", f"{T}/7b.mp4", f"{T}/7c.mp4"], f"{O}/b7.mp4")
-# Beat 8 (14.0 s): dashboard top, then end card with the face.
-pop(f"{S}/dash-top.png", 5.7, f"{T}/8a.mp4", push=0.02)
-endcard(8.3, 1.3, 14.7, f"{T}/8b.mp4")
+# Beat 8 (12.8 s): dashboard top, then end card with the face.
+pop(f"{S}/dash-top.png", 5.3, f"{T}/8a.mp4", push=0.02)
+endcard(7.5, 1.0, 14.7, f"{T}/8b.mp4")
 cat([f"{T}/8a.mp4", f"{T}/8b.mp4"], f"{O}/b8.mp4")
 cat([f"{O}/b{i}.mp4" for i in range(1, 9)], f"{O}/picture.mp4")
 print("picture done")
