@@ -70,3 +70,12 @@ correlation on 320 px-wide frames and scaled back to the source size.
 - **Not done:** extra stock video. Wikimedia Commons answered HTTP 429 (rate limit) to almost every search from this
   environment, and no clip's licence could be confirmed, so none was used. Open issue: the "Quote with confidence"
   statement overlaps the Power BI header in beat 7.
+
+## v6
+
+- "Quote with confidence" now shows over the freight card only (beat 7, 1.0–3.35 s), clear of the Power BI header.
+- Stock clip, ready but not downloaded: "Motorway A40: on bridge above the traffic" by Sounds of Changes (Kathinka Engels),
+  CC BY 3.0, https://commons.wikimedia.org/wiki/File:Motorway_A40_-_on_bridge_above_the_traffic.webm. upload.wikimedia.org
+  answered HTTP 429 to every download from the cloud environment. Save it as `work/stockvid/a40.webm` (git-ignored),
+  then re-run build.py and finish.py. It opens beat 1 (2.4 s) and replaces the tonnage card in beat 7 (4.6 s), with its
+  traffic sound under both. Credit line if used: "Motorway footage: Sounds of Changes / Kathinka Engels, CC BY 3.0, via Wikimedia Commons".

@@ -50,7 +50,7 @@ TXT = [  # (global start, end, text): the script's TXT track
  (B(5, 0.4), B(5, 4.6), "Updates itself every week."),
  (B(6, 0.3), B(6, 3.8), "See what's coming, not just what happened."),
  (B(6, 4.3), B(6, 8.4), "Honest about how sure it is."),
- (B(7, 2.2), B(7, 6.5), "Quote with confidence."),
+ (B(7, 1.0), B(7, 3.35), "Quote with confidence."),   # v5: ends before the Power BI shot (overlapped its header)
 ]
 def ts(t):
     h, r = divmod(t, 3600); m, s = divmod(r, 60)
@@ -143,6 +143,18 @@ for b in range(1, 9):
             i = int((s + dl) * SR); n_ = min(len(seg), len(y) - i); y[i:i + n_] += gn * seg[:n_]
     write_wav(f"{AUD}/vo{b}.wav", y)
 
+# ---------- v5: traffic sound under the motorway shots (stock clip, CC BY 3.0) ----------
+ROAD = f"{HERE}/stockvid/a40.webm"; ROAD_SS = (4.0, 30.0)     # keep in step with build.py
+road = np.zeros((int(TOTAL * SR), 2))
+if os.path.exists(ROAD):
+    for ss, at, d in ((ROAD_SS[0], 0.0, 2.4), (ROAD_SS[1], BEAT_START[6] + 6.7, 4.6)):
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(ss), "-t", str(d + 0.4), "-i", ROAD, "-vn", "-ar", str(SR), "-ac", "2",
+                        "-af", f"highpass=f=60,loudnorm=I=-24:TP=-6,afade=t=in:d=0.08,afade=t=out:st={d - 0.25}:d=0.6", f"{AUD}/road_part.wav"], check=True)
+        with wave.open(f"{AUD}/road_part.wav") as w:
+            x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(float).reshape(-1, 2) / 32768
+        i = int(at * SR); m = min(len(x), len(road) - i); road[i:i + m] += x[:m]
+write_wav(f"{AUD}/road.wav", road)
+
 # ---------- mix ----------
 vo_in = []; flt = []
 for b in range(1, 9):
@@ -155,8 +167,9 @@ flt.append(f"[8]atrim=0:{B4},afade=t=out:st={B4 - 2}:d=2,volume=12dB,aformat=cha
 flt.append("[9]aecho=0.8:0.7:90|170:0.3|0.2,loudnorm=I=-20:TP=-4:LRA=10,volume=BEDdB[mus0]".replace("BED", str(BED_DB)))
 flt.append("[mus0][vokey]sidechaincompress=threshold=0.05:ratio=3:attack=40:release=600[mus]")
 flt.append("[10]volume=-3dB[fx]")
-flt.append("[vo1][amb][mus][fx]amix=inputs=4:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=9,aresample=48000[mix]")
-subprocess.run(["ffmpeg", "-v", "error", "-y", *vo_in, "-i", B_CLIP, "-i", f"{AUD}/music_raw.wav", "-i", f"{AUD}/sfx.wav",
+flt.append("[11]volume=-4dB[road]")
+flt.append("[vo1][amb][mus][fx][road]amix=inputs=5:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=9,aresample=48000[mix]")
+subprocess.run(["ffmpeg", "-v", "error", "-y", *vo_in, "-i", B_CLIP, "-i", f"{AUD}/music_raw.wav", "-i", f"{AUD}/sfx.wav", "-i", f"{AUD}/road.wav",
                 "-filter_complex", ";".join(flt), "-map", "[mix]", "-t", str(TOTAL), f"{AUD}/mix.wav"], check=True)
 
 # ---------- picture + lower third + captions + mix ----------
@@ -165,9 +178,9 @@ subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"{SEG}/picture.mp4", "-loo
                 f"[1]format=rgba,fade=in:st={B4 + .4}:d=0.3:alpha=1,fade=out:st={B4 + 5.6}:d=0.3:alpha=1[lt];"
                 f"[0][lt]overlay=0:0:enable='between(t,{B4 + .4},{B4 + 6})':shortest=1,ass={HERE}/captions.ass[v]",
                 "-map", "[v]", "-map", "2:a", "-t", str(TOTAL), "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p",
-                "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", f"{OUT}/tuesday-problem_roughcut_v5_16x9.mp4"], check=True)
+                "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", f"{OUT}/tuesday-problem_roughcut_v6_16x9.mp4"], check=True)
 # small preview for Drive / phone review (< 7 MB)
-MASTER = f"{OUT}/tuesday-problem_roughcut_v5_16x9.mp4"; PREV = f"{OUT}/tuesday-problem_roughcut_v5_preview_720p.mp4"
+MASTER = f"{OUT}/tuesday-problem_roughcut_v6_16x9.mp4"; PREV = f"{OUT}/tuesday-problem_roughcut_v6_preview_720p.mp4"
 for ps in (1, 2):
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", MASTER, "-vf", "scale=1280:720", "-c:v", "libx264", "-b:v", "430k",
                     "-preset", "slow", "-pass", str(ps), "-passlogfile", f"{AUD}/x264", *(["-an", "-f", "null", "/dev/null"] if ps == 1 else

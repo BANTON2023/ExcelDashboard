@@ -107,9 +107,15 @@ if not os.path.exists(A_CLIP):
 # ---------- picture, beat by beat (v2 timings: VO at 1.08x, see finish.py BEAT_DUR) ----------
 T = f"{O}/tmp"; os.makedirs(T, exist_ok=True)
 # Beat 1 (10.5 s): desk, then dashboard scroll. Cool grade.
-desk(0.3, 4.5, f"{T}/1a.mp4", COOL)
+ROAD = f"{HERE}/stockvid/a40.webm"   # "Motorway A40: on bridge above the traffic", Sounds of Changes, CC BY 3.0 (credit: ../README.md)
+ROAD_SS = (4.0, 30.0)                 # beat 1 and beat 7 in-points (set after viewing the clip)
+if os.path.exists(ROAD):
+    stock(ROAD, ROAD_SS[0], 2.4, f"{T}/1s.mp4", COOL, keep=0.92)                # "If you run trucks..."
+    desk(0.3, 2.1, f"{T}/1a.mp4", COOL)
+else:
+    desk(0.3, 4.5, f"{T}/1a.mp4", COOL)
 scroll(f"{S}/dash-fullpage.png", 6.0, f"{T}/1b.mp4", COOL, px=6)
-cat([f"{T}/1a.mp4", f"{T}/1b.mp4"], f"{O}/b1.mp4")
+cat(([f"{T}/1s.mp4"] if os.path.exists(ROAD) else []) + [f"{T}/1a.mp4", f"{T}/1b.mp4"], f"{O}/b1.mp4")
 # Beat 2 (8.0 s): diesel chart pops, then zooms to where the guess lives.
 pop(f"{G}/f_diesel.png", 3.5, f"{T}/2a.mp4", COOL)
 zoom_to(f"{G}/f_diesel.png", 4.5, f"{T}/2b.mp4", 0.80, 0.50, 2.0, COOL)
@@ -134,7 +140,10 @@ cat([f"{T}/6a.mp4", f"{T}/6b.mp4", f"{T}/6c.mp4"], f"{O}/b6.mp4")
 # Beat 7 (11.3 s): freight chart, the Power BI view, then tonnage. v5: the laptop-alone end shot is gone.
 pop(f"{G}/f_freight.png", 3.4, f"{T}/7a.mp4")
 s11(6.0, 3.3, f"{T}/7b.mp4", fx=0.5, fy=0.4, push=0.06)                  # Power BI: the same view (S11)
-pop(f"{G}/f_tonnage.png", 4.6, f"{T}/7c.mp4", push=0.05)
+if os.path.exists(ROAD):
+    stock(ROAD, ROAD_SS[1], 4.6, f"{T}/7c.mp4", WARM, keep=0.92)               # back on the road, warm
+else:
+    pop(f"{G}/f_tonnage.png", 4.6, f"{T}/7c.mp4", push=0.05)
 cat([f"{T}/7a.mp4", f"{T}/7b.mp4", f"{T}/7c.mp4"], f"{O}/b7.mp4")
 # Beat 8 (12.8 s): dashboard top, then end card with the face.
 pop(f"{S}/dash-top.png", 5.3, f"{T}/8a.mp4", push=0.02)
