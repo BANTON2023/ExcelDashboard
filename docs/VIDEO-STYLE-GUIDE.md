@@ -1,6 +1,6 @@
 ---
 title: "Video Style Guide: logistics data videos"
-subtitle: "The editing structure every video follows. Version 1.8, 14 Dec 2026"
+subtitle: "The editing structure every video follows. Version 1.9, 15 Dec 2026"
 ---
 
 # How to use this guide
@@ -75,6 +75,7 @@ Inter is free (SIL Open Font License, from Google Fonts). If CapCut does not lis
 | Format | Master in 16:9, 1920×1080, 30 fps. Cut 9:16 (1080×1920) from the same timeline. |
 | 9:16 Reels cut | `work/vertical.py`, same timeline and mix. Per shot: face and road = centre 9:16 crop (the face clip is native 9:16); chart zooms = centre crop (the zoom target is centred); cards = fitted on plain Cream; screen recordings = fitted over a blurred copy; page scrolls rebuilt as vertical scrolls; vertical end card (`gfx/endcard_v.html`). Captions MarginV 520, statements at y 330, name tag top-left at y 200, all clear of the Reels buttons. |
 | 40 s short | `work/short.py`. VO at **1.2×** with rubberband (pitch and formants kept), cut by dropping whole phrases (the `KEEP` table), every cut snapped to the quietest 20 ms near the phrase boundary, 0.1 s between kept phrases. Shots 1.3–3.5 s, cuts on phrase starts, faster scrolls (4–7 px a frame). Video 1B short: 41.4 s. |
+| Cut-downs (TikTok, Snap ad) | `work/clips.py` cuts the 41 s short between phrases and adds its 2.3 s end card. Snap ad ≈ 10 s (pain hook + ask); TikTok clips 13–17 s, one story stage each, with a hook line at the top when a clip starts mid-story. TikTok captions use margins 100 (left) / 170 (right) to clear the buttons. Credit the motorway clip only on clips that show it. Plan and post captions: `projects/<video>/CLIPS-TIKTOK-SNAP.md`. |
 | Length | 90–100 s for story ads; 30–45 s for cut-downs. |
 | A-roll (narrator) | Phone, eye level, window light on the face. 9:16 footage sits centred in 16:9 on a blurred, walnut-tinted copy of itself. |
 | Camera movement | Tripod or a propped phone for every shot. Handheld talking heads get stabilised (two-pass vidstab, smoothing 30, zoom 4 %). Target: jitter under 2 px a frame at 720p. |
@@ -193,6 +194,8 @@ Cream on Espresso box) and the statement style, save the Brown palette as custom
 rendered clips and the PNG graphics as media.
 
 # Changelog
+
+- **1.9, 15 Dec 2026:** cut-down rules for TikTok and Snapchat ads (`clips.py`).
 
 - **1.8, 14 Dec 2026:** 40 s short at 1.2× VO (`short.py`); trucking sound effects replace the cartoon set; soft sub pulse under the solution half.
 
