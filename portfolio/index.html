@@ -66,6 +66,11 @@ section > .wrap > p.intro{color:var(--slate);max-width:40em;margin:0 0 48px}
 .shot{margin:22px 0 0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:#fff}
 .shot img{display:block;width:100%;height:auto}
 
+.about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:48px}
+.about h2{font:400 clamp(2rem,3.6vw,2.8rem)/1.1 var(--serif);margin:0}
+.about p{margin:0 0 16px;max-width:38em}
+.about .photo{width:180px;height:180px;border-radius:50%;object-fit:cover;margin-top:24px;border:1px solid var(--rule)}
+@media (max-width:860px){.about{grid-template-columns:1fr;gap:20px}}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:56px}
 .role{padding:0 0 22px;margin:0 0 22px;border-bottom:1px solid var(--rule)}
 .role:last-child{border-bottom:0}
@@ -92,6 +97,7 @@ footer{padding:24px 0 40px;color:var(--slate);font-size:.88rem;border-top:1px so
 <header class="top">
   <span class="name">Austin Mbaji</span>
   <nav aria-label="Sections">
+    <a href="#about">About</a>
     <a href="#work">Projects</a>
     <a href="#experience">Experience</a>
     <a href="#contact">Contact</a>
@@ -139,6 +145,22 @@ footer{padding:24px 0 40px;color:var(--slate);font-size:.88rem;border-top:1px so
   </figure>
 </div>
 </div>
+
+<section id="about">
+<div class="wrap about">
+  <div>
+    <h2>About me</h2>
+    <!-- Headshot: save the photo as portfolio/headshot.jpg and uncomment the next line -->
+    <!-- <img class="photo" src="headshot.jpg" alt="Austin Mbaji" width="180" height="180"> -->
+  </div>
+  <div>
+    <p>I came to data through public health. At Abia State University I learned how studies are designed, and how easily numbers mislead when they aren't. For four years as a research assistant I collected and analysed data for a six-year asthma study at a Federal Medical Centre.</p>
+    <p>At Cruiz I ran daily operations and built the SQL database that cut processing time by 90% and errors by 95%. That taught me data only matters when it changes how the work gets done.</p>
+    <p>Today I sell remotely for StoVoo, a food-tech platform, where every lead I work is tracked to an outcome and reported to my manager in writing. Alongside that, I build credit-risk and forecasting projects in SQL, Python and Power BI, and I publish the code so anyone can check it.</p>
+    <p>What I care about is a plain answer: what a model really does on data it hasn't seen, and what that means for the business.</p>
+  </div>
+</div>
+</section>
 
 <section id="work">
 <div class="wrap">
