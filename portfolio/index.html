@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Austin Mbaji, data analyst</title>
-<meta name="description" content="Austin Mbaji, data analyst in Lagos. Credit risk, forecasting and logistics reporting projects with SQL, Python and Power BI.">
+<title>Austin Mbaji, credit risk analyst</title>
+<meta name="description" content="Austin Mbaji, credit risk analyst in Lagos. PD, LGD and expected-loss models on 150,000 Freddie Mac mortgages, tested on years they never saw.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
@@ -99,15 +99,14 @@ footer{padding:24px 0 40px;color:var(--slate);font-size:.88rem;border-top:1px so
   <nav aria-label="Sections">
     <a href="#about">About</a>
     <a href="#work">Projects</a>
-    <a href="#experience">Experience</a>
     <a href="#contact">Contact</a>
   </nav>
 </header>
 
 <div class="hero">
   <div>
-    <h1>I test whether the clever model actually beats the simple one.</h1>
-    <p class="lede">I'm a data analyst in Lagos working on credit risk, forecasting and operations reporting in SQL, Python and Power BI. I check models on data they have never seen, and I report what they show, even when the answer is "not worth it".</p>
+    <h1>I build credit risk models, then test them on years they have never seen.</h1>
+    <p class="lede">I'm a credit risk analyst in Lagos. I build probability-of-default scorecards, loss given default and expected-loss estimates on real loan-level data, and I validate them out of time, so the result still holds when the market changes.</p>
     <div class="actions">
       <a class="btn primary" href="#work">See the projects</a>
       <a class="btn" href="https://github.com/BANTON2023">GitHub profile</a>
@@ -154,10 +153,10 @@ footer{padding:24px 0 40px;color:var(--slate);font-size:.88rem;border-top:1px so
     <!-- <img class="photo" src="headshot.jpg" alt="Austin Mbaji" width="180" height="180"> -->
   </div>
   <div>
-    <p>I came to data through public health. At Abia State University I learned how studies are designed, and how easily numbers mislead when they aren't. For four years as a research assistant I collected and analysed data for a six-year asthma study at a Federal Medical Centre.</p>
-    <p>At Cruiz I ran daily operations and built the SQL database that cut processing time by 90% and errors by 95%. That taught me data only matters when it changes how the work gets done.</p>
-    <p>Today I sell remotely for StoVoo, a food-tech platform, where every lead I work is tracked to an outcome and reported to my manager in writing. Alongside that, I build credit-risk and forecasting projects in SQL, Python and Power BI, and I publish the code so anyone can check it.</p>
-    <p>What I care about is a plain answer: what a model really does on data it hasn't seen, and what that means for the business.</p>
+    <p>I work on the questions a lender's credit team asks: who won't repay, how much will be lost when they don't, and whether the model will still be right next year.</p>
+    <p>My main project uses Freddie Mac's loan-level data: 150,000 mortgages from 2007, 2012 and 2019. I built the PD scorecard from scratch, estimated LGD and expected loss, and found that a model built on crisis years ranks risk well but overstates its level in calm years until it is recalibrated.</p>
+    <p>I then tested whether machine learning beats that scorecard. On a year it had never seen, it didn't, and the extra fields made it worse. I publish the code so anyone can check the numbers.</p>
+    <p>I want to bring this to digital lending in Nigeria, where richer data such as bureau history and bank transactions is exactly where a challenger model could earn its place.</p>
   </div>
 </div>
 </section>
@@ -165,7 +164,7 @@ footer{padding:24px 0 40px;color:var(--slate);font-size:.88rem;border-top:1px so
 <section id="work">
 <div class="wrap">
   <h2>Projects</h2>
-  <p class="intro">Each one starts from a question a lender or a transport company would ask, and ends with a plain answer and the code to check it.</p>
+  <p class="intro">Both use Freddie Mac's loan-level data on 150,000 US mortgages. Each starts from a question a lender's credit risk team asks, and ends with a plain answer and the code to check it.</p>
 
   <article class="project">
     <div>
@@ -187,12 +186,12 @@ footer{padding:24px 0 40px;color:var(--slate);font-size:.88rem;border-top:1px so
   <article class="project">
     <div>
       <h3>Freddie Mac mortgage credit risk</h3>
-      <p class="tools">SQL (SQLite), Python, Power BI</p>
+      <p class="tools">SQL (SQLite), Python (numpy), Power BI</p>
       <div class="links"><a href="https://github.com/BANTON2023/freddie-mac-credit-risk">Code and report</a></div>
     </div>
     <div>
       <p class="q">Who won't repay, and how much will the lender lose?</p>
-      <p class="a">I loaded real loan-level data from 2007, 2012 and 2019, tracked each vintage month by month, measured roll rates, built a probability-of-default scorecard and estimated loss given default and expected loss. In normal years expected loss was close to actual. In the 2007 crisis, real losses were almost four times the stressed estimate.</p>
+      <p class="a">I loaded loans from 2007, 2012 and 2019 into a layered SQL pipeline, tracked each vintage month by month and measured roll rates. The scorecard uses WoE binning and logistic regression. Dropping traits that only stood in for the calendar year raised the 2019 AUC from 0.690 to 0.717 and halved population drift (PSI 0.129 to 0.070). After recalibration, 2019 expected loss was 0.09% against 0.07% realised. In 2007, realised loss was 3.7 times the stress estimate.</p>
       <dl class="facts">
         <div><dt>150,000</dt><dd>mortgages analysed</dd></div>
         <div><dt>0.853</dt><dd>AUC on test loans, 0.717 on 2019</dd></div>
@@ -201,70 +200,14 @@ footer{padding:24px 0 40px;color:var(--slate);font-size:.88rem;border-top:1px so
     </div>
   </article>
 
-  <article class="project">
-    <div>
-      <h3>Freight market outlook</h3>
-      <p class="tools">Python, XGBoost, PostgreSQL, GitHub Actions</p>
-      <div class="links">
-        <a href="https://banton2023.github.io/freight-market-outlook/">Live dashboard</a>
-        <a href="https://github.com/BANTON2023/freight-market-outlook">Code</a>
-      </div>
-    </div>
-    <div>
-      <p class="q">Where are U.S. diesel prices and freight demand heading?</p>
-      <p class="a">A weekly pipeline pulls EIA and FRED data, backtests four models over the last 36 months and forecasts six months ahead with a range. The simplest model won on all three series, so that is the one it uses. Every model is re-tested each week.</p>
-      <dl class="facts">
-        <div><dt>7.3%</dt><dd>average miss on diesel, best model</dd></div>
-        <div><dt>36</dt><dd>months of rolling backtests</dd></div>
-        <div><dt>Weekly</dt><dd>automatic refresh</dd></div>
-      </dl>
-    </div>
-  </article>
 
-  <article class="project">
-    <div>
-      <h3>Trucking performance report</h3>
-      <p class="tools">Power BI, PostgreSQL</p>
-      <div class="links"><a href="https://github.com/BANTON2023/SIJ-Logistics-Analytics">Report and SQL</a></div>
-    </div>
-    <div>
-      <p class="q">Which customers, trucks and routes make or lose money?</p>
-      <p class="a">A Power BI report and SQL queries answer 16 business questions on customers, fleet, service and cost for a U.S. trucking company, and end with seven recommendations.</p>
-      <dl class="facts">
-        <div><dt>85,410</dt><dd>loads, 2022 to 2024</dd></div>
-        <div><dt>122M</dt><dd>miles of operating data</dd></div>
-        <div><dt>16</dt><dd>business questions answered</dd></div>
-      </dl>
-      <figure class="shot"><img src="https://raw.githubusercontent.com/BANTON2023/SIJ-Logistics-Analytics/main/docs/images/01-executive-overview.png" alt="Executive overview page of the trucking Power BI report: KPI cards, revenue against cost, cost mix and on-time trend" loading="lazy" width="1600" height="900"></figure>
-    </div>
-  </article>
 </div>
 </section>
 
-<section id="experience">
-<div class="wrap">
-  <h2>Experience and education</h2>
-  <p class="intro">A public health degree taught me study design and how data can mislead. Sales and operations taught me to work to targets with people I rarely meet in person.</p>
-  <div class="cols">
-    <div>
-      <h3 class="colhead">Work</h3>
-      <div class="role"><h3>Sales Representative (remote), StoVoo</h3><p class="when">2026 to now</p><p>Sign food vendors onto a food-tech platform, track every lead to an outcome and report the pipeline to my manager in writing.</p></div>
-      <div class="role"><h3>Manager, Cruiz</h3><p class="when">2022 to 2024</p><p>Built a SQL database for daily operations that cut processing time by 90% and errors by 95%.</p></div>
-      <div class="role"><h3>Research Assistant</h3><p class="when">2020 to 2024</p><p>Data collection and analysis for a six-year retrospective asthma study at a Federal Medical Centre.</p></div>
-    </div>
-    <div>
-      <h3 class="colhead">Education</h3>
-      <div class="role"><h3>BSc Public Health, Abia State University</h3><p class="when">2021, second class upper</p></div>
-      <div class="role"><h3>TS Academy</h3><p class="when">2026</p><p>Also a facilitator for the #30DaysOfTech programme.</p></div>
-      <div class="role"><h3>National Youth Service Corps</h3><p class="when">Completed 2025</p></div>
-    </div>
-  </div>
-</div>
-</section>
 
 <div class="contact" id="contact"><div class="wrap">
-  <h2>Hiring for credit risk or data analysis?</h2>
-  <p>I'm open to analyst roles in Lagos or remote. Email me and I'll send my CV.</p>
+  <h2>Hiring for credit risk?</h2>
+  <p>I'm open to credit risk analyst roles in Lagos or remote. Email me and I'll send my CV.</p>
   <div class="actions">
     <a class="btn primary" href="mailto:austinmbaji@gmail.com">Email me</a>
     <a class="btn" href="https://www.linkedin.com/in/austin-mbaji-0ba686232">LinkedIn</a>
