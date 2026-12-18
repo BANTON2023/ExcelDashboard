@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Austin Mbaji, data analyst</title>
+<meta name="description" content="Austin Mbaji, data analyst in Lagos. Credit risk, forecasting and logistics reporting projects with SQL, Python and Power BI.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F3F6F5; --ink:#14212A; --slate:#4E5C65; --rule:#D3DBD9;
+  --champ:#0F6E58; --chall:#5B3FA6; --worse:#A3333D;
+  --serif:"Instrument Serif",Georgia,serif; --sans:"Instrument Sans",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{color:var(--champ)}
+:focus-visible{outline:2px solid var(--champ);outline-offset:3px;border-radius:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 28px}
+header.top{display:flex;justify-content:space-between;align-items:baseline;padding:28px 0;gap:16px;flex-wrap:wrap}
+header.top .name{font-weight:600}
+header.top nav{display:flex;gap:22px;font-size:.95rem}
+header.top nav a{text-decoration:none;color:var(--slate)}
+header.top nav a:hover{color:var(--ink)}
+
+.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:center;padding:56px 0 88px}
+.hero h1{font:400 clamp(2.6rem,5.2vw,4.4rem)/1.04 var(--serif);letter-spacing:-.01em;margin:0 0 24px}
+.hero p.lede{max-width:34em;color:var(--slate);font-size:1.15rem;margin:0 0 28px}
+.actions{display:flex;gap:14px;flex-wrap:wrap}
+.btn{display:inline-block;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:500;border:1px solid var(--ink)}
+.btn.primary{background:var(--ink);color:var(--paper)}
+.btn.primary:hover{background:var(--champ);border-color:var(--champ);color:#fff}
+.btn:hover{color:var(--champ);border-color:var(--champ)}
+
+figure.slope{margin:0;background:#fff;border:1px solid var(--rule);border-radius:14px;padding:24px 24px 18px}
+figure.slope figcaption{font-size:.9rem;color:var(--slate);margin-top:10px}
+figure.slope h2{font:600 1rem/1.35 var(--sans);margin:0 0 4px}
+figure.slope .sub{font-size:.88rem;color:var(--slate);margin:0 0 8px}
+.slope svg{width:100%;height:auto;display:block}
+.slope .ln{fill:none;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:400;stroke-dashoffset:400;animation:draw 1.4s .3s ease-out forwards}
+.slope .ln.b{animation-delay:.55s}.slope .ln.c{animation-delay:.8s}
+@keyframes draw{to{stroke-dashoffset:0}}
+.slope text{font-family:var(--sans);font-size:13px;fill:var(--slate)}
+.slope text.v{font-weight:600;fill:var(--ink)}
+
+section{padding:80px 0;border-top:1px solid var(--rule)}
+section > .wrap > h2{font:400 clamp(2rem,3.6vw,2.8rem)/1.1 var(--serif);margin:0 0 12px}
+section > .wrap > p.intro{color:var(--slate);max-width:40em;margin:0 0 48px}
+
+.project{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:48px;padding:40px 0;border-top:1px solid var(--rule)}
+.project:first-of-type{border-top:0;padding-top:0}
+.project h3{font:400 1.9rem/1.15 var(--serif);margin:0 0 10px}
+.project .tools{color:var(--slate);font-size:.95rem;margin:0 0 18px}
+.project .links{display:flex;gap:18px;flex-wrap:wrap;font-weight:500}
+.project .q{font-weight:600;margin:0 0 6px}
+.project .a{margin:0 0 18px;max-width:38em}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:0;padding:0}
+.facts div{border-left:2px solid var(--champ);padding-left:12px}
+.facts dt{font:400 1.7rem/1.1 var(--serif)}
+.facts dd{margin:4px 0 0;font-size:.9rem;color:var(--slate)}
+.shot{margin:22px 0 0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:#fff}
+.shot img{display:block;width:100%;height:auto}
+
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:56px}
+.role{padding:0 0 22px;margin:0 0 22px;border-bottom:1px solid var(--rule)}
+.role:last-child{border-bottom:0}
+.role h3{font:600 1.05rem/1.4 var(--sans);margin:0}
+.role .when{color:var(--slate);font-size:.93rem;margin:2px 0 8px}
+.role p{margin:0}
+h3.colhead{font:400 1.6rem/1.2 var(--serif);margin:0 0 20px}
+
+.contact{padding:96px 0 72px}
+.contact h2{font:400 clamp(2.2rem,4.4vw,3.6rem)/1.08 var(--serif);margin:0 0 18px;max-width:16em}
+.contact p{color:var(--slate);max-width:36em;margin:0 0 28px}
+footer{padding:24px 0 40px;color:var(--slate);font-size:.88rem;border-top:1px solid var(--rule)}
+
+@media (max-width:860px){
+  .hero,.project,.cols{grid-template-columns:1fr;gap:32px}
+  .hero{padding:24px 0 64px}
+  .facts{grid-template-columns:1fr 1fr}
+}
+@media (max-width:480px){.facts{grid-template-columns:1fr}.wrap{padding:0 20px}header.top nav{gap:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <span class="name">Austin Mbaji</span>
+  <nav aria-label="Sections">
+    <a href="#work">Projects</a>
+    <a href="#experience">Experience</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<div class="hero">
+  <div>
+    <h1>I test whether the clever model actually beats the simple one.</h1>
+    <p class="lede">I'm a data analyst in Lagos working on credit risk, forecasting and operations reporting in SQL, Python and Power BI. I check models on data they have never seen, and I report what they show, even when the answer is "not worth it".</p>
+    <div class="actions">
+      <a class="btn primary" href="#work">See the projects</a>
+      <a class="btn" href="https://github.com/BANTON2023">GitHub profile</a>
+    </div>
+  </div>
+
+  <figure class="slope" aria-labelledby="slope-title">
+    <h2 id="slope-title">Credit scorecard vs machine learning</h2>
+    <p class="sub">Accuracy (AUC) of three default models on familiar years, then on 2019 loans they never saw</p>
+    <svg viewBox="0 0 380 262" role="img" aria-label="Slope chart. Scorecard: 0.853 on familiar years, 0.717 on 2019. LightGBM with the same 6 traits: 0.859, then 0.717. LightGBM with all 16 fields: 0.893, then 0.689.">
+      <!-- y scale: 0.68 -> 236, 0.90 -> 20  (216px / 0.22) -->
+      <line x1="90" y1="14" x2="90" y2="244" stroke="#D3DBD9"/>
+      <line x1="250" y1="14" x2="250" y2="244" stroke="#D3DBD9"/>
+      <text x="90" y="258" text-anchor="middle">Familiar years</text>
+      <text x="250" y="258" text-anchor="middle">2019 (new)</text>
+      <!-- 16 fields: 0.893 -> y=26.9 ; 0.689 -> y=227.2 -->
+      <path class="ln c" d="M90 26.9 L250 227.2" stroke="#A3333D"/>
+      <!-- LGBM same 6: 0.859 -> 60.3 ; 0.717 -> 199.7 -->
+      <path class="ln b" d="M90 60.3 L250 199.7" stroke="#5B3FA6" stroke-dasharray="6 5" style="animation:none;stroke-dashoffset:0"/>
+      <!-- Champion: 0.853 -> 66.2 ; 0.717 -> 199.7 -->
+      <path class="ln" d="M90 66.2 L250 199.7" stroke="#0F6E58"/>
+      <g>
+        <circle cx="90" cy="26.9" r="4" fill="#A3333D"/><circle cx="250" cy="227.2" r="4" fill="#A3333D"/>
+        <circle cx="90" cy="60.3" r="4" fill="#5B3FA6"/>
+        <circle cx="90" cy="66.2" r="4" fill="#0F6E58"/><circle cx="250" cy="199.7" r="4.5" fill="#0F6E58"/>
+      </g>
+      <text class="v" x="80" y="31" text-anchor="end">0.893</text>
+      <text class="v" x="80" y="60" text-anchor="end">0.859</text>
+      <text class="v" x="80" y="76" text-anchor="end">0.853</text>
+      <text x="262" y="196">0.717 scorecard</text>
+      <text x="262" y="211">0.717 LightGBM, 6</text>
+      <text x="262" y="231" style="fill:#A3333D">0.689 LightGBM, 16</text>
+    </svg>
+    <figcaption>More fields looked best in testing and did worst on a new year. Source: my <a href="https://github.com/BANTON2023/credit-ml-challenger">champion vs challenger study</a> on Freddie Mac loans.</figcaption>
+  </figure>
+</div>
+</div>
+
+<section id="work">
+<div class="wrap">
+  <h2>Projects</h2>
+  <p class="intro">Each one starts from a question a lender or a transport company would ask, and ends with a plain answer and the code to check it.</p>
+
+  <article class="project">
+    <div>
+      <h3>Does machine learning beat a credit scorecard?</h3>
+      <p class="tools">Python, LightGBM, SHAP, logistic regression</p>
+      <div class="links"><a href="https://github.com/BANTON2023/credit-ml-challenger">Code and findings</a></div>
+    </div>
+    <div>
+      <p class="q">The answer: not on a year it has never seen.</p>
+      <p class="a">LightGBM gained 0.006 AUC on familiar years and nothing on 2019. With all 16 fields it learned which year a loan came from instead of how risky the borrower was. I recommended keeping the scorecard, judging every challenger out of time, and constraining any ML model so a decline can be explained.</p>
+      <dl class="facts">
+        <div><dt>+0.000</dt><dd>AUC gain on 2019 loans</dd></div>
+        <div><dt>−0.027</dt><dd>AUC with all 16 fields</dd></div>
+        <div><dt>68%</dt><dd>of declines led by credit score</dd></div>
+      </dl>
+    </div>
+  </article>
+
+  <article class="project">
+    <div>
+      <h3>Freddie Mac mortgage credit risk</h3>
+      <p class="tools">SQL (SQLite), Python, Power BI</p>
+      <div class="links"><a href="https://github.com/BANTON2023/freddie-mac-credit-risk">Code and report</a></div>
+    </div>
+    <div>
+      <p class="q">Who won't repay, and how much will the lender lose?</p>
+      <p class="a">I loaded real loan-level data from 2007, 2012 and 2019, tracked each vintage month by month, measured roll rates, built a probability-of-default scorecard and estimated loss given default and expected loss. In normal years expected loss was close to actual. In the 2007 crisis, real losses were almost four times the stressed estimate.</p>
+      <dl class="facts">
+        <div><dt>150,000</dt><dd>mortgages analysed</dd></div>
+        <div><dt>0.853</dt><dd>AUC on test loans, 0.717 on 2019</dd></div>
+        <div><dt>25</dt><dd>automated data checks, all passing</dd></div>
+      </dl>
+    </div>
+  </article>
+
+  <article class="project">
+    <div>
+      <h3>Freight market outlook</h3>
+      <p class="tools">Python, XGBoost, PostgreSQL, GitHub Actions</p>
+      <div class="links">
+        <a href="https://banton2023.github.io/freight-market-outlook/">Live dashboard</a>
+        <a href="https://github.com/BANTON2023/freight-market-outlook">Code</a>
+      </div>
+    </div>
+    <div>
+      <p class="q">Where are U.S. diesel prices and freight demand heading?</p>
+      <p class="a">A weekly pipeline pulls EIA and FRED data, backtests four models over the last 36 months and forecasts six months ahead with a range. The simplest model won on all three series, so that is the one it uses. Every model is re-tested each week.</p>
+      <dl class="facts">
+        <div><dt>7.3%</dt><dd>average miss on diesel, best model</dd></div>
+        <div><dt>36</dt><dd>months of rolling backtests</dd></div>
+        <div><dt>Weekly</dt><dd>automatic refresh</dd></div>
+      </dl>
+    </div>
+  </article>
+
+  <article class="project">
+    <div>
+      <h3>Trucking performance report</h3>
+      <p class="tools">Power BI, PostgreSQL</p>
+      <div class="links"><a href="https://github.com/BANTON2023/SIJ-Logistics-Analytics">Report and SQL</a></div>
+    </div>
+    <div>
+      <p class="q">Which customers, trucks and routes make or lose money?</p>
+      <p class="a">A Power BI report and SQL queries answer 16 business questions on customers, fleet, service and cost for a U.S. trucking company, and end with seven recommendations.</p>
+      <dl class="facts">
+        <div><dt>85,410</dt><dd>loads, 2022 to 2024</dd></div>
+        <div><dt>122M</dt><dd>miles of operating data</dd></div>
+        <div><dt>16</dt><dd>business questions answered</dd></div>
+      </dl>
+      <figure class="shot"><img src="https://raw.githubusercontent.com/BANTON2023/SIJ-Logistics-Analytics/main/docs/images/01-executive-overview.png" alt="Executive overview page of the trucking Power BI report: KPI cards, revenue against cost, cost mix and on-time trend" loading="lazy" width="1600" height="900"></figure>
+    </div>
+  </article>
+</div>
+</section>
+
+<section id="experience">
+<div class="wrap">
+  <h2>Experience and education</h2>
+  <p class="intro">A public health degree taught me study design and how data can mislead. Sales and operations taught me to work to targets with people I rarely meet in person.</p>
+  <div class="cols">
+    <div>
+      <h3 class="colhead">Work</h3>
+      <div class="role"><h3>Sales Representative (remote), StoVoo</h3><p class="when">2026 to now</p><p>Sign food vendors onto a food-tech platform, track every lead to an outcome and report the pipeline to my manager in writing.</p></div>
+      <div class="role"><h3>Manager, Cruiz</h3><p class="when">2022 to 2024</p><p>Built a SQL database for daily operations that cut processing time by 90% and errors by 95%.</p></div>
+      <div class="role"><h3>Research Assistant</h3><p class="when">2020 to 2024</p><p>Data collection and analysis for a six-year retrospective asthma study at a Federal Medical Centre.</p></div>
+    </div>
+    <div>
+      <h3 class="colhead">Education</h3>
+      <div class="role"><h3>BSc Public Health, Abia State University</h3><p class="when">2021, second class upper</p></div>
+      <div class="role"><h3>TS Academy</h3><p class="when">2026</p><p>Also a facilitator for the #30DaysOfTech programme.</p></div>
+      <div class="role"><h3>National Youth Service Corps</h3><p class="when">Completed 2025</p></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<div class="contact" id="contact"><div class="wrap">
+  <h2>Hiring for credit risk or data analysis?</h2>
+  <p>I'm open to analyst roles in Lagos or remote. Email me and I'll send my CV.</p>
+  <div class="actions">
+    <a class="btn primary" href="mailto:austinmbaji@gmail.com">Email me</a>
+    <a class="btn" href="https://www.linkedin.com/in/austin-mbaji-0ba686232">LinkedIn</a>
+    <a class="btn" href="https://github.com/BANTON2023">GitHub</a>
+  </div>
+</div></div>
+<footer><div class="wrap">Austin Mbaji, Lagos, Nigeria. Freddie Mac results use the Freddie Mac Single-Family Loan-Level Dataset; only aggregated results are shown.</div></footer>
+</body>
+</html>
